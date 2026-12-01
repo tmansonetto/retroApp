@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: retroapp-postgres
+    environment:
+      POSTGRES_DB: retroapp
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?defina a variavel DB_PASSWORD}
+    ports:
+      - "5433:5432" # mesma porta usada no application.properties
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      # Executa uma consulta real no banco "retroapp": confirma que o servidor aceita
+      # conexoes, que o login funciona e que o banco existe (pg_isready so testa a conexao)
+      test: ["CMD-SHELL", "psql -U postgres -d retroapp -tAc 'SELECT 1' | grep -q 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  postgres-data:
