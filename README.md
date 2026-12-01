@@ -2,14 +2,13 @@
 
 > Plataforma web para conduzir **retrospectivas Scrum** em equipe, com colunas, cartões, votação e plano de ação. Inspirada no EasyRetro e construída com **Java e Spring Boot**.
 
-![Java](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.x-6DB33F?logo=springboot&logoColor=white)
+![Java](https://img.shields.io/badge/Java-25-orange?logo=openjdk)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.x-6DB33F?logo=springboot&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 ![Maven](https://img.shields.io/badge/Build-Maven-C71A36?logo=apachemaven&logoColor=white)
 ![Status](https://img.shields.io/badge/status-em%20desenvolvimento-yellow)
 
-<!-- Ajuste as versões dos badges para as que você realmente usa. -->
 
 ---
 
@@ -43,8 +42,8 @@ Legenda: ✅ entregue · 🚧 em andamento · ⬜ planejado
 
 | Camada | Tecnologia | Situação |
 |---|---|---|
-| Linguagem | Java 21 | 🚧 |
-| Framework | Spring Boot (Web, Data JPA, Validation, Actuator) | 🚧 |
+| Linguagem | Java 25 | 🚧 |
+| Framework | Spring Boot 4 (Web MVC, Data JPA, Validation, Actuator) | 🚧 |
 | Banco de dados | PostgreSQL 16 em container Docker | 🚧 |
 | Migrations | Flyway | 🚧 |
 | Build | Maven | 🚧 |
@@ -91,7 +90,7 @@ erDiagram
 
 ### Pré-requisitos
 
-- JDK 21
+- JDK 25
 - Docker e Docker Compose
 - Maven (ou o wrapper `mvnw` incluído no projeto)
 
@@ -174,7 +173,7 @@ GET http://localhost:8080/actuator/health
 Scrum Master e gerente de projetos em transição para desenvolvimento Java.
 
 - GitHub: [@tmansonetto](https://github.com/tmansonetto)
-<!-- - LinkedIn: adicione o link do seu perfil -->
+- LinkedIn: [thiago-m-59280b185](https://www.linkedin.com/in/thiago-m-59280b185/)
 
 ---
 
