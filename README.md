@@ -4,11 +4,10 @@
 
 ![Java](https://img.shields.io/badge/Java-25-orange?logo=openjdk)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.x-6DB33F?logo=springboot&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-336791?logo=postgresql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 ![Maven](https://img.shields.io/badge/Build-Maven-C71A36?logo=apachemaven&logoColor=white)
 ![Status](https://img.shields.io/badge/status-em%20desenvolvimento-yellow)
-
 
 ---
 
@@ -28,10 +27,10 @@ Legenda: ✅ entregue · 🚧 em andamento · ⬜ planejado
 
 - ⬜ Criar, listar, editar e excluir retrospectivas
 - ⬜ Colunas configuráveis por retrospectiva
-- ⬜ Cartões por coluna, com opção de anonimato
+- ⬜ Cartões por coluna, com participante anônimo por padrão e apelido opcional
 - ⬜ Votação nos cartões
 - ⬜ Itens de ação com responsável e status
-- ⬜ Login e acesso à retrospectiva por código de convite
+- ⬜ Login do administrador e acesso dos participantes por link exclusivo
 - ⬜ Atualização em tempo real entre os participantes
 - ⬜ Integração com outro sistema por mensageria (Mini-Jira)
 - ⬜ Documentação interativa da API (OpenAPI/Swagger)
@@ -42,16 +41,16 @@ Legenda: ✅ entregue · 🚧 em andamento · ⬜ planejado
 
 | Camada | Tecnologia | Situação |
 |---|---|---|
-| Linguagem | Java 25 | 🚧 |
-| Framework | Spring Boot 4 (Web MVC, Data JPA, Validation, Actuator) | 🚧 |
-| Banco de dados | PostgreSQL 16 em container Docker | 🚧 |
-| Migrations | Flyway | 🚧 |
-| Build | Maven | 🚧 |
+| Linguagem | Java 25 | ✅ |
+| Framework | Spring Boot 4 (Web MVC, Data JPA, Validation, Actuator) | ✅ |
+| Banco de dados | PostgreSQL 17 em container Docker | ✅ |
+| Migrations | Flyway | ✅ |
+| Build | Maven | ✅ |
 | Documentação da API | springdoc-openapi | ⬜ |
 | Segurança | Spring Security + JWT | ⬜ |
 | Tempo real | WebSocket (STOMP) | ⬜ |
 | Mensageria | RabbitMQ ou Kafka | ⬜ |
-| Testes | JUnit 5, Mockito, Testcontainers | ⬜ |
+| Testes | JUnit 5, Mockito, Testcontainers | 🚧 |
 | Observabilidade | Actuator + Micrometer/Prometheus | ⬜ |
 
 ---
@@ -68,21 +67,51 @@ Controller  →  Service  →  Repository  →  PostgreSQL
 - **Controller**: recebe e valida a requisição, devolve DTOs (as entidades não vazam para a API).
 - **Service**: concentra as regras de negócio e as transações.
 - **Repository**: acesso a dados com Spring Data JPA.
-- **Migrations**: o schema é versionado com Flyway; o Hibernate apenas valida, nunca cria tabelas.
+- **Migrations**: o schema é versionado com Flyway; o Hibernate não cria nem altera tabelas.
 
 ### Modelo de domínio (planejado)
 
 ```mermaid
 erDiagram
+    RETROSPECTIVA ||--|| CONFIGURACAO : "é configurada por"
     RETROSPECTIVA ||--o{ COLUNA : possui
+    RETROSPECTIVA ||--o{ PARTICIPANTE : recebe
     COLUNA ||--o{ CARTAO : contem
+    PARTICIPANTE ||--o{ CARTAO : escreve
+    PARTICIPANTE ||--o{ VOTO : registra
     CARTAO ||--o{ VOTO : recebe
-    RETROSPECTIVA ||--o{ ITEM_ACAO : gera
-    USUARIO ||--o{ CARTAO : escreve
-    USUARIO ||--o{ VOTO : registra
+    CARTAO ||--o{ ITEM_ACAO : origina
+
+    RETROSPECTIVA {
+        int id PK
+        string titulo
+        string status
+        string codigo_acesso UK "vai no link exclusivo"
+    }
+    CONFIGURACAO {
+        int max_votos_por_participante
+        boolean cartoes_ocultos
+        boolean votacao_habilitada
+        boolean contagem_votos_visivel
+        boolean um_voto_por_cartao
+        boolean exibir_autor
+    }
+    PARTICIPANTE {
+        int id PK
+        string identificador_secreto UK
+        string apelido "opcional"
+    }
+    ITEM_ACAO {
+        string descricao
+        string responsavel
+        date prazo
+    }
 ```
 
-<!-- Atualize o diagrama se o modelo final mudar. -->
+- **Administrador**: não aparece no diagrama porque não é uma tabela. Existe um único administrador, com credenciais vindas de configuração externa.
+- **Participante**: não tem cadastro. É criado na primeira ação pelo link da retrospectiva e reconhecido depois pelo `identificador_secreto`, que liga a ele os cartões e votos. Esse identificador nunca é exposto a outras pessoas.
+- **Link de acesso**: usa o `codigo_acesso`, que não pode ser adivinhado. O participante nunca usa o `id` numérico da retrospectiva.
+- **Configuração**: guarda as regras definidas pelo administrador ao criar a retro (limite de votos, cartões ocultos, votação, exibição do autor etc.).
 
 ---
 
@@ -96,16 +125,49 @@ erDiagram
 
 ### Passo a passo
 
+**1. Clonar o repositório**
+
 ```bash
-# 1. Clonar o repositório
 git clone https://github.com/tmansonetto/retroApp.git
 cd retroApp
+```
 
-# 2. Subir o banco de dados
+**2. Criar o `.env` e definir a senha do banco**
+
+Copie o arquivo de exemplo e troque o valor de `DB_PASSWORD` por uma senha sua:
+
+```bash
+cp .env.example .env          # Windows (PowerShell): Copy-Item .env.example .env
+```
+
+```properties
+DB_PASSWORD=sua_senha_aqui
+```
+
+O `.env` está no `.gitignore` e não deve ser commitado.
+
+**3. Subir o banco de dados**
+
+```bash
 docker compose up -d
+```
 
-# 3. Executar a aplicação
-./mvnw spring-boot:run        # Windows: mvnw.cmd spring-boot:run
+O Docker Compose lê a `DB_PASSWORD` do `.env` e sobe um PostgreSQL na porta **5433**. Para conferir se o banco está pronto, rode `docker compose ps`: o container `retroapp-postgres` deve aparecer como `healthy`.
+
+**4. Definir a `DB_PASSWORD` no terminal e executar a aplicação**
+
+O Spring Boot não lê o `.env`, então a variável também precisa estar definida no terminal (ou na configuração de execução da IDE), com a mesma senha do `.env`:
+
+```bash
+# Linux/macOS/Git Bash
+export DB_PASSWORD=sua_senha_aqui
+./mvnw spring-boot:run
+```
+
+```powershell
+# Windows (PowerShell)
+$env:DB_PASSWORD = "sua_senha_aqui"
+.\mvnw.cmd spring-boot:run
 ```
 
 Verificar se está no ar:
@@ -114,7 +176,18 @@ Verificar se está no ar:
 GET http://localhost:8080/actuator/health
 ```
 
-<!-- Quando a Sprint 3 for concluída, acrescente o link do Swagger UI aqui. -->
+### Rodando os testes
+
+Os testes atuais sobem o contexto completo do Spring (`@SpringBootTest`) e se conectam ao PostgreSQL de verdade. Antes de rodá-los:
+
+1. o banco precisa estar no ar (`docker compose up -d`, com o container `healthy`);
+2. a variável `DB_PASSWORD` precisa estar definida no terminal ou na IDE, com a mesma senha do `.env`.
+
+```bash
+./mvnw test                   # Windows (PowerShell): .\mvnw.cmd test
+```
+
+Sem o banco ou sem a variável, os testes falham ao carregar o contexto da aplicação.
 
 ---
 
@@ -127,18 +200,19 @@ GET http://localhost:8080/actuator/health
 | **DTOs separados das entidades** | Evita expor o modelo de persistência e permite evoluir a API sem quebrar o banco. |
 | **Bean Validation** | Rejeita dados inválidos na borda, com respostas de erro padronizadas. |
 | **Spring Security só na Sprint 4** | Segurança entra quando já existe um domínio estável para proteger. |
-| **Testcontainers** nos testes de integração | Testes rodam contra um PostgreSQL real, não contra um substituto. |
-
-<!-- Registre aqui novas decisões importantes conforme o projeto evolui. -->
+| **Testcontainers** nos testes de integração (planejado, Sprint 7) | Testes rodarão contra um PostgreSQL descartável e real, criado pelo próprio teste, não contra um substituto. |
+| **Participante anônimo reconhecido por um identificador secreto** | Dispensa cadastro e login e ainda permite que cada participante edite ou apague só os próprios cartões. Limitação: o identificador fica no navegador, então quem troca de navegador ou de dispositivo deixa de ser reconhecido como autor dos cartões antigos (será detalhado na US7.5). |
 
 ---
 
 ## Qualidade
 
-- Commits pequenos e descritivos
-- Testes unitários e de integração
-- Cobertura de testes medida com JaCoCo
-- Definition of Done aplicada em cada história (veja o backlog do projeto)
+- ✅ Commits pequenos e descritivos
+- ✅ Testes automatizados rodando com `./mvnw test`
+- ✅ Definition of Done aplicada em cada história (veja o [backlog](ROADMAP.md))
+- ⬜ Testes de integração com Testcontainers (Sprint 7)
+- ⬜ Cobertura de testes medida com JaCoCo (Sprint 7)
+- ⬜ Testes rodando automaticamente a cada push no GitHub (Sprint 7)
 
 ---
 
@@ -146,11 +220,11 @@ GET http://localhost:8080/actuator/health
 
 | Sprint | Tema | Situação |
 |---|---|---|
-| 0 | Fundação: projeto, GitHub, Docker Compose, versionamento do banco, health check | 🚧 |
-| 1 | CRUD de retrospectivas | ⬜ |
+| 0 | Fundação: projeto, GitHub, Docker Compose, versionamento do banco, health check | ✅ |
+| 1 | CRUD de retrospectivas, link exclusivo e configurações da retro | ⬜ |
 | 2 | Colunas e cartões | ⬜ |
 | 3 | Votos, itens de ação e documentação da API | ⬜ |
-| 4 | Segurança: login e código de convite | ⬜ |
+| 4 | Segurança: login do administrador e proteção das operações | ⬜ |
 | 5 | Tempo real | ⬜ |
 | 6 | Mensageria e integração com o Mini-Jira | ⬜ |
 | 7 | Qualidade e deploy | ⬜ |
@@ -158,10 +232,6 @@ GET http://localhost:8080/actuator/health
 ---
 
 ## Capturas de tela
-
-<!-- Quando houver front-end ou Swagger, adicione imagens aqui:
-![Swagger UI](docs/swagger.png)
--->
 
 *Em breve.*
 
@@ -180,5 +250,3 @@ Scrum Master e gerente de projetos em transição para desenvolvimento Java.
 ## Licença
 
 Distribuído sob a licença MIT. Veja o arquivo `LICENSE` para mais detalhes.
-
-<!-- Crie o arquivo LICENSE pelo GitHub (Add file → Create new file → LICENSE) para o link funcionar. -->

@@ -39,7 +39,7 @@ e revisa o que você entregar.
 - [x] **US0.1** Criar o projeto (Java 25, Spring Boot 4, Maven) e publicar no GitHub
 - [x] **US0.2** Subir o PostgreSQL com Docker Compose, sem senha escrita no código
 - [x] **US0.3** Versionar o banco desde a primeira tabela
-- [ ] **US0.4** Endpoint de health check da aplicação
+- [x] **US0.4** Endpoint de health check da aplicação
       *Aceite:* responde 200 com status UP quando o banco está disponível e indica indisponibilidade
       (status DOWN, código 503) quando o banco está parado; coberto por teste automatizado.
 
