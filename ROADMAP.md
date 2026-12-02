@@ -4,6 +4,17 @@ Plataforma de retrospectivas Scrum, no estilo EasyRetro.
 Todo o código é escrito por você. O coach (Claude) explica conceitos, dá dicas quando você travar
 e revisa o que você entregar.
 
+## Papéis e regras do produto
+- **Administrador:** um único usuário, o dono do sistema. É o único que faz login, cria e configura
+  retrospectivas, conduz a cerimônia e pode editar ou apagar qualquer cartão.
+- **Participante:** anônimo, sem cadastro e sem login. Entra apenas pelo **link** da retrospectiva,
+  adiciona cartões, vota e edita ou apaga somente os cartões que ele mesmo criou.
+- O link de cada retrospectiva não pode ser adivinhado, e o participante nunca precisa conhecer o
+  identificador numérico da retrospectiva.
+- As credenciais do administrador vêm de configuração externa, nunca escritas no código nem no repositório.
+- Até a Sprint 4, as operações do administrador ficam abertas (ambiente local de desenvolvimento);
+  a Sprint 4 as protege.
+
 ## Como trabalhar cada história
 1. Leia a história e os critérios de aceite.
 2. Se algum conceito for novo, peça a explicação ao coach antes de codar.
@@ -16,7 +27,8 @@ e revisa o que você entregar.
 - [ ] Banco alterado somente por migration versionada
 - [ ] A API nunca expõe as entidades diretamente
 - [ ] Entradas inválidas retornam 400 com mensagens claras; recurso inexistente retorna 404;
-      violação de regra de negócio retorna 422
+      violação de regra de negócio retorna 422; falta de login retorna 401; ação não permitida
+      ao usuário retorna 403
 - [ ] Testes automatizados cobrindo o caminho feliz e as regras de negócio
 - [ ] Todos os testes passando
 - [ ] Commit com mensagem clara; README atualizado quando necessário
@@ -24,45 +36,81 @@ e revisa o que você entregar.
 ---
 
 ## Sprint 0 — Fundação
-- [ ] **US0.1** Criar o projeto (Java 25, Spring Boot 4, Maven) e publicar no GitHub
-- [ ] **US0.2** Subir o PostgreSQL com Docker Compose, sem senha escrita no código
-- [ ] **US0.3** Versionar o banco desde a primeira tabela
+- [x] **US0.1** Criar o projeto (Java 25, Spring Boot 4, Maven) e publicar no GitHub
+- [x] **US0.2** Subir o PostgreSQL com Docker Compose, sem senha escrita no código
+- [x] **US0.3** Versionar o banco desde a primeira tabela
 - [ ] **US0.4** Endpoint de health check da aplicação
+      *Aceite:* responde 200 com status UP quando o banco está disponível e indica indisponibilidade
+      (status DOWN, código 503) quando o banco está parado; coberto por teste automatizado.
 
-## Sprint 1 — Retrospectivas
-- [ ] **US1.1** Como facilitador, quero criar uma retrospectiva com título (obrigatório, até 120
+## Sprint 1 — Retrospectivas (administrador)
+- [ ] **US1.1** Como administrador, quero criar uma retrospectiva com título (obrigatório, até 120
       caracteres) e descrição opcional (até 500).
       *Aceite:* retorna 201 e o endereço do recurso criado; a retro nasce com status ABERTA e data de criação.
-- [ ] **US1.2** Como facilitador, quero listar as retrospectivas, das mais recentes para as mais antigas.
-- [ ] **US1.3** Como facilitador, quero ver os detalhes de uma retrospectiva.
-- [ ] **US1.4** Como facilitador, quero encerrar uma retrospectiva.
+- [ ] **US1.2** Como administrador, quero listar as retrospectivas, das mais recentes para as mais antigas.
+- [ ] **US1.3** Como administrador, quero ver os detalhes de uma retrospectiva.
+- [ ] **US1.4** Como administrador, quero encerrar uma retrospectiva.
       *Aceite:* registra a data de encerramento; encerrar uma retro já encerrada é erro de negócio.
+- [ ] **US1.5** Como administrador, quero que cada retrospectiva tenha um link de acesso exclusivo,
+      impossível de adivinhar, para compartilhar com a equipe.
+      *Aceite:* o link é gerado na criação; dois links nunca se repetem; conhecer o link de uma retro
+      não permite chegar a outra; o participante nunca usa o identificador numérico.
+- [ ] **US1.6** Como administrador, quero definir, ao criar a retro: o máximo de votos por participante
+      (padrão 3, mínimo 1), se os cartões começam ocultos, se a votação começa desabilitada, se a
+      contagem de votos é visível, se só é permitido um voto por cartão e se o autor dos cartões é exibido.
+      *Aceite:* valores padrão aplicados quando não informados; valores inválidos retornam 400.
 
 ## Sprint 2 — Colunas e cartões
-- [ ] **US2.1** Como facilitador, quero que a retro já nasça com as colunas "O que foi bem",
-      "O que pode melhorar" e "Ações", na ordem.
+- [ ] **US2.1** Como administrador, quero escolher, ao criar a retro, entre modelos prontos de colunas
+      (ao menos 3, incluindo "O que foi bem / O que pode melhorar / Ações").
+      *Aceite:* a retro nasce com as colunas do modelo escolhido, na ordem; sem escolha, usa um modelo padrão.
 - [ ] **US2.2** Como participante, quero adicionar um cartão (texto obrigatório, até 300 caracteres)
-      numa coluna. *Aceite:* não é possível em retro encerrada.
-- [ ] **US2.3** Como participante, quero ver o quadro completo: colunas com seus cartões,
+      numa coluna, apenas com o link, podendo informar um apelido opcional.
+      *Aceite:* link inexistente retorna 404; não é possível em retro encerrada; o sistema reconhece
+      o mesmo participante nas ações seguintes, sem login e sem expor essa identificação a outras pessoas.
+- [ ] **US2.3** Como participante, quero ver o quadro completo pelo link: colunas com seus cartões,
       em poucas consultas ao banco.
-- [ ] **US2.4** Como participante, quero editar e apagar os meus cartões.
+      *Aceite:* com cartões ocultos, a API não devolve o texto dos cartões de outras pessoas; cada
+      cartão indica se é do próprio participante; o autor só aparece se a retro estiver configurada
+      para exibi-lo.
+- [ ] **US2.4** Como participante, quero editar e apagar somente os meus cartões.
+      *Aceite:* tentar alterar o cartão de outra pessoa é recusado; não é possível em retro encerrada.
+- [ ] **US2.5** Como administrador, quero editar e apagar qualquer cartão.
+- [ ] **US2.6** Como administrador, quero revelar os cartões durante a cerimônia, quando a retro
+      começou com eles ocultos.
+      *Aceite:* depois de revelados, todos os participantes veem os cartões de todos.
 
 ## Sprint 3 — Votos e ações
-- [ ] **US3.1** Como participante, quero votar em cartões, com no máximo 3 votos por retro.
-- [ ] **US3.2** Como participante, quero ver os cartões ordenados por número de votos.
-- [ ] **US3.3** Como facilitador, quero registrar ações (descrição, responsável, prazo) a partir de um cartão.
-- [ ] **US3.4** Como desenvolvedor do front, quero a API documentada e navegável no navegador.
+- [ ] **US3.1** Como participante, quero votar em cartões, respeitando o limite de votos definido
+      pelo administrador.
+      *Aceite:* o limite é contado por participante; ultrapassá-lo, votar com a votação desabilitada
+      ou votar em retro encerrada é erro de negócio; com "um voto por cartão", votar duas vezes no
+      mesmo cartão é erro de negócio.
+- [ ] **US3.2** Como participante, quero retirar um voto meu.
+      *Aceite:* o voto retirado volta a ficar disponível dentro do limite.
+- [ ] **US3.3** Como participante, quero ver os cartões ordenados por número de votos.
+      *Aceite:* com a contagem configurada como oculta, a API não devolve os totais.
+- [ ] **US3.4** Como administrador, quero liberar a votação durante a cerimônia, quando a retro
+      começou com ela desabilitada.
+- [ ] **US3.5** Como administrador, quero registrar ações (descrição, responsável, prazo) a partir de um cartão.
+- [ ] **US3.6** Como desenvolvedor do front, quero a API documentada e navegável no navegador.
 
 ## Sprint 4 — Segurança
-- [ ] **US4.1** Como facilitador, quero me cadastrar e fazer login.
-- [ ] **US4.2** Como facilitador, quero que só eu possa encerrar as minhas retros.
-- [ ] **US4.3** Como participante, quero entrar numa retro por um código de convite, informando
-      só um apelido, sem cadastro.
+- [ ] **US4.1** Como administrador, quero fazer login.
+      *Aceite:* não existe cadastro de usuários nem operação pública para criar contas; as credenciais
+      vêm de configuração externa; a senha nunca é guardada nem exposta em texto puro; credenciais
+      inválidas retornam 401.
+- [ ] **US4.2** Como dono do sistema, quero que todas as operações do administrador exijam login
+      (criar, listar, configurar, encerrar, revelar cartões, liberar votação, editar ou apagar
+      qualquer cartão, registrar ações).
+      *Aceite:* sem login, essas operações retornam 401.
+- [ ] **US4.3** Como participante, quero acessar a retro somente pelo link, sem login.
+      *Aceite:* as operações do participante não exigem login; sem um link válido, nada é acessível.
 - [ ] **US4.4** Como desenvolvedor do front, quero chamar a API a partir de outra origem (localhost:4200).
 
 ## Sprint 5 — Tempo real
 - [ ] **US5.1** Como participante, quero ver novos cartões e votos sem recarregar a página.
-- [ ] **US5.2** Como facilitador, quero iniciar um timer visível para todos os participantes.
+- [ ] **US5.2** Como administrador, quero iniciar um timer visível para todos os participantes.
 
 ## Sprint 6 — Mensageria
 - [ ] **US6.1** Ao encerrar uma retro, o sistema deve publicar um evento com as ações definidas.
@@ -74,3 +122,13 @@ e revisa o que você entregar.
 - [ ] **US7.2** Aplicação e dependências sobem com um único comando.
 - [ ] **US7.3** Os testes rodam automaticamente a cada push no GitHub.
 - [ ] **US7.4** Aplicação publicada na internet.
+- [ ] **US7.5** O README documenta as decisões do projeto e as limitações conhecidas, incluindo o que
+      acontece com o participante anônimo que troca de navegador.
+
+---
+
+## Fora do escopo por enquanto
+- Modelo de colunas personalizado pelo administrador
+- Proteção da retro por senha, além do link
+- GIFs, reações e imagens nos cartões
+- Idioma da retrospectiva
