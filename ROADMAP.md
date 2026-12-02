@@ -127,8 +127,35 @@ e revisa o que você entregar.
 
 ---
 
-## Fora do escopo por enquanto
-- Modelo de colunas personalizado pelo administrador
-- Proteção da retro por senha, além do link
-- GIFs, reações e imagens nos cartões
-- Idioma da retrospectiva
+## Evolução futura (depois da entrega da Sprint 7)
+
+Itens deixados de fora do primeiro ciclo. Só começam depois que a aplicação estiver publicada.
+
+## Sprint 8 — Personalização
+- [ ] **US8.1** Como administrador, quero montar um modelo próprio de colunas ao criar a retro.
+      *Aceite:* define o nome e a ordem de cada coluna (mínimo 2, com limite máximo definido por
+      você); nomes vazios ou repetidos retornam 400; a retro nasce com as colunas informadas.
+- [ ] **US8.2** Como administrador, quero escolher o idioma da retro.
+      *Aceite:* os textos fixos da retro (nomes das colunas dos modelos prontos e mensagens ao
+      participante) aparecem no idioma escolhido; sem escolha, usa português.
+
+## Sprint 9 — Proteção adicional
+- [ ] **US9.1** Como administrador, quero proteger uma retro com senha, além do link.
+      *Aceite:* sem a senha correta, o participante não vê nada da retro, mesmo com o link válido;
+      a senha nunca é guardada nem exposta em texto puro; senha incorreta retorna 403; retros sem
+      senha continuam funcionando só com o link.
+
+## Sprint 10 — Cartões ricos
+- [ ] **US10.1** Como participante, quero reagir a um cartão.
+      *Aceite:* o participante só pode dar a mesma reação uma vez por cartão e pode retirá-la; o
+      cartão mostra o total de cada reação; não é possível em retro encerrada.
+- [ ] **US10.2** Como participante, quero anexar uma imagem ao meu cartão.
+      *Aceite:* só imagens de tipos e tamanho aceitos (os limites são definidos por você); a
+      imagem continua disponível depois de reiniciar a aplicação; só o dono do cartão e o
+      administrador podem remover a imagem.
+- [ ] **US10.3** Como participante, quero anexar um GIF ao meu cartão.
+      *Aceite:* o participante escolhe um GIF a partir de uma busca; o cartão exibe o GIF; a
+      busca indisponível não impede o participante de criar o cartão sem GIF.
+- [ ] **US10.4** Como administrador, quero habilitar ou desabilitar reações, imagens e GIFs
+      por retro.
+      *Aceite:* recursos desabilitados são recusados pela API, e não apenas escondidos.
