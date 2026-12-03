@@ -202,6 +202,7 @@ Sem o banco ou sem a variável, os testes falham ao carregar o contexto da aplic
 | **Spring Security só na Sprint 4** | Segurança entra quando já existe um domínio estável para proteger. |
 | **Testcontainers** nos testes de integração (planejado, Sprint 7) | Testes rodarão contra um PostgreSQL descartável e real, criado pelo próprio teste, não contra um substituto. |
 | **Participante anônimo reconhecido por um identificador secreto** | Dispensa cadastro e login e ainda permite que cada participante edite ou apague só os próprios cartões. Limitação: o identificador fica no navegador, então quem troca de navegador ou de dispositivo deixa de ser reconhecido como autor dos cartões antigos (será detalhado na US7.5). |
+| **Pacotes organizados por funcionalidade** | Tudo de um assunto (entidade, DTOs, serviço, repositório e controller) fica junto em `retrospectiva`, o que dá coesão e permite esconder o que só a funcionalidade usa. A organização por camada (`controller`, `service`, `repository`) também foi considerada: é válida e comum, mas espalha uma mesma funcionalidade por vários pacotes conforme o projeto cresce. |
 
 ---
 
