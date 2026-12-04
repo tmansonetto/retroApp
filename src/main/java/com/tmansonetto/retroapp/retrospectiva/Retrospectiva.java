@@ -19,7 +19,7 @@ public class Retrospectiva {
 
     @Column(nullable=false,length=20)
     @Enumerated(EnumType.STRING)
-    private StatusRetrospectiva status;
+    private RetrospectivaStatus status;
 
     @Column(nullable=false)
     private Instant dataCriacao;
@@ -34,7 +34,7 @@ public class Retrospectiva {
     public Retrospectiva(String titulo, String descricao) {
         this.titulo = titulo;
         this.descricao = descricao;
-        this.status = StatusRetrospectiva.ABERTA;
+        this.status = RetrospectivaStatus.ABERTA;
         this.dataCriacao = Instant.now();
     }
 
@@ -54,7 +54,7 @@ public class Retrospectiva {
         this.descricao = descricao;
     }
 
-    public StatusRetrospectiva getStatus() {
+    public RetrospectivaStatus getStatus() {
         return status;
     }
 

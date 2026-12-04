@@ -1,6 +1,6 @@
 package com.tmansonetto.retroapp.retrospectiva;
 
-public enum StatusRetrospectiva {
+public enum RetrospectivaStatus {
     ABERTA,
     ENCERRADA
 

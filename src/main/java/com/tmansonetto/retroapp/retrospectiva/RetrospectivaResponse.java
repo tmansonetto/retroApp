@@ -6,7 +6,7 @@ public record RetrospectivaResponse(
         Integer id,
         String titulo,
         String descricao,
-        StatusRetrospectiva status,
+        RetrospectivaStatus status,
         Instant dataCriacao,
         Instant dataEncerramento
 ) {

@@ -35,7 +35,7 @@ public class RetrospectivaRepositoryTests {
         assertThat(cadastrada.getDescricao()).isEqualTo("Descrição Teste");
         assertThat(cadastrada.getDataCriacao()).isNotNull();
         assertThat(cadastrada.getDataEncerramento()).isNull();
-        assertThat(cadastrada.getStatus()).isEqualTo(StatusRetrospectiva.ABERTA);
+        assertThat(cadastrada.getStatus()).isEqualTo(RetrospectivaStatus.ABERTA);
 
 
     }
