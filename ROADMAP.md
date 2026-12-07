@@ -44,7 +44,7 @@ e revisa o que você entregar.
       (status DOWN, código 503) quando o banco está parado; coberto por teste automatizado.
 
 ## Sprint 1 — Retrospectivas (administrador)
-- [ ] **US1.1** Como administrador, quero criar uma retrospectiva com título (obrigatório, até 120
+- [x] **US1.1** Como administrador, quero criar uma retrospectiva com título (obrigatório, até 120
       caracteres) e descrição opcional (até 500).
       *Aceite:* retorna 201 e o endereço do recurso criado; a retro nasce com status ABERTA e data de criação.
 - [ ] **US1.2** Como administrador, quero listar as retrospectivas, das mais recentes para as mais antigas.
