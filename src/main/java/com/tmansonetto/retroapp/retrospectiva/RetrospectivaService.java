@@ -3,6 +3,8 @@ package com.tmansonetto.retroapp.retrospectiva;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 public class RetrospectivaService {
     private final RetrospectivaRepository retrospectivaRepository;
@@ -15,6 +17,14 @@ public class RetrospectivaService {
     public RetrospectivaResponse criar(CriarRetrospectivaRequest request) {
         Retrospectiva retrospectiva = new Retrospectiva(request.titulo(), request.descricao());
         Retrospectiva savedRetrospectiva = retrospectivaRepository.save(retrospectiva);
-        return RetrospectivaResponse.de(savedRetrospectiva);
+        return RetrospectivaResponse.of(savedRetrospectiva);
+    }
+
+    @Transactional(readOnly = true)
+    public List<RetrospectivaResumoResponse> listar() {
+        return retrospectivaRepository.findAllByOrderByDataCriacaoDesc()
+                .stream()
+                .map(RetrospectivaResumoResponse::of)
+                .toList();
     }
 }

@@ -10,7 +10,7 @@ public record RetrospectivaResponse(
         Instant dataCriacao,
         Instant dataEncerramento
 ) {
-    public static RetrospectivaResponse de(Retrospectiva retrospectiva) {
+    public static RetrospectivaResponse of(Retrospectiva retrospectiva) {
         return new RetrospectivaResponse(
                 retrospectiva.getId(),
                 retrospectiva.getTitulo(),

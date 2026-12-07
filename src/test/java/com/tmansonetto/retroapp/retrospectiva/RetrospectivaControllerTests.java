@@ -9,6 +9,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -19,6 +21,9 @@ class RetrospectivaControllerTests {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private RetrospectivaRepository retrospectivaRepository;
 
     @Test
     void criarRetrospectivaERetornar201() throws Exception {
@@ -139,5 +144,31 @@ class RetrospectivaControllerTests {
                 .andExpect(jsonPath("$.descricao").isEmpty());
     }
 
+    @Test
+    void listarRetrospectivasOrdenadasPorDataCriacaoDesc() throws Exception {
+        retrospectivaRepository.deleteAll();
+        Retrospectiva antiga = retrospectivaRepository.save(new Retrospectiva("Sprint01", "Primeira"));
+        Retrospectiva recente = retrospectivaRepository.save(new Retrospectiva("Sprint02", "Segunda"));
 
+        mockMvc.perform(get("/retrospectivas"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[0].id").value(recente.getId()))
+                .andExpect(jsonPath("$[0].titulo").value("Sprint02"))
+                .andExpect(jsonPath("$[0].status").value("ABERTA"))
+                .andExpect(jsonPath("$[0].dataCriacao").isNotEmpty())
+                .andExpect(jsonPath("$[0].dataEncerramento").isEmpty())
+                .andExpect(jsonPath("$[0].descricao").doesNotExist())
+                .andExpect(jsonPath("$[1].id").value(antiga.getId()))
+                .andExpect(jsonPath("$[1].titulo").value("Sprint01"));
+    }
+
+    @Test
+    void listarRetornaListaVaziaQuandoNaoHaRetrospectivas() throws Exception {
+        retrospectivaRepository.deleteAll();
+
+        mockMvc.perform(get("/retrospectivas"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(0)));
+    }
 }
