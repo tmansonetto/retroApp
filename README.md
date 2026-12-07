@@ -25,7 +25,7 @@ O objetivo não é apenas "fazer funcionar", e sim construir um backend com prá
 
 Legenda: ✅ entregue · 🚧 em andamento · ⬜ planejado
 
-- ⬜ Criar, listar, editar e excluir retrospectivas
+- 🚧 Criar, listar, editar e excluir retrospectivas (criar e listar entregues)
 - ⬜ Colunas configuráveis por retrospectiva
 - ⬜ Cartões por coluna, com participante anônimo por padrão e apelido opcional
 - ⬜ Votação nos cartões
@@ -176,6 +176,13 @@ Verificar se está no ar:
 GET http://localhost:8080/actuator/health
 ```
 
+### Endpoints disponíveis
+
+| Método | Caminho | Descrição | Retorno |
+|---|---|---|---|
+| `POST` | `/retrospectivas` | Cria uma retrospectiva (`titulo` obrigatório até 120; `descricao` opcional até 500) | `201` + `Location`; `400` com a lista de erros |
+| `GET` | `/retrospectivas` | Lista as retrospectivas, da mais recente para a mais antiga | `200` (lista vazia: `[]`) |
+
 ### Rodando os testes
 
 Os testes atuais sobem o contexto completo do Spring (`@SpringBootTest`) e se conectam ao PostgreSQL de verdade. Antes de rodá-los:
@@ -222,7 +229,7 @@ Sem o banco ou sem a variável, os testes falham ao carregar o contexto da aplic
 | Sprint | Tema | Situação |
 |---|---|---|
 | 0 | Fundação: projeto, GitHub, Docker Compose, versionamento do banco, health check | ✅ |
-| 1 | CRUD de retrospectivas, link exclusivo e configurações da retro | ⬜ |
+| 1 | CRUD de retrospectivas, link exclusivo e configurações da retro | 🚧 |
 | 2 | Colunas e cartões | ⬜ |
 | 3 | Votos, itens de ação e documentação da API | ⬜ |
 | 4 | Segurança: login do administrador e proteção das operações | ⬜ |
