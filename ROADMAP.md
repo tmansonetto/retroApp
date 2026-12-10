@@ -50,7 +50,9 @@ e revisa o que você entregar.
 - [x] **US1.2** Como administrador, quero listar as retrospectivas, das mais recentes para as mais antigas.
       *Aceite:* retorna 200 com o resumo (id, título, status, datas de criação e encerramento), da mais recente
       para a mais antiga; sem retrospectivas, retorna 200 com lista vazia.
-- [ ] **US1.3** Como administrador, quero ver os detalhes de uma retrospectiva.
+- [x] **US1.3** Como administrador, quero ver os detalhes de uma retrospectiva.
+      *Aceite:* retorna 200 com todos os dados da retro; id inexistente retorna 404 com mensagem de
+      registro não localizado.
 - [ ] **US1.4** Como administrador, quero encerrar uma retrospectiva.
       *Aceite:* registra a data de encerramento; encerrar uma retro já encerrada é erro de negócio.
 - [ ] **US1.5** Como administrador, quero que cada retrospectiva tenha um link de acesso exclusivo,

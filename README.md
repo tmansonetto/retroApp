@@ -25,7 +25,7 @@ O objetivo não é apenas "fazer funcionar", e sim construir um backend com prá
 
 Legenda: ✅ entregue · 🚧 em andamento · ⬜ planejado
 
-- 🚧 Criar, listar, editar e excluir retrospectivas (criar e listar entregues)
+- 🚧 Criar, listar, editar e excluir retrospectivas (criar, listar e detalhar entregues)
 - ⬜ Colunas configuráveis por retrospectiva
 - ⬜ Cartões por coluna, com participante anônimo por padrão e apelido opcional
 - ⬜ Votação nos cartões
@@ -182,6 +182,7 @@ GET http://localhost:8080/actuator/health
 |---|---|---|---|
 | `POST` | `/retrospectivas` | Cria uma retrospectiva (`titulo` obrigatório até 120; `descricao` opcional até 500) | `201` + `Location`; `400` com a lista de erros |
 | `GET` | `/retrospectivas` | Lista as retrospectivas, da mais recente para a mais antiga | `200` (lista vazia: `[]`) |
+| `GET` | `/retrospectivas/{id}` | Detalha uma retrospectiva | `200`; `404` se o id não existir |
 
 ### Rodando os testes
 

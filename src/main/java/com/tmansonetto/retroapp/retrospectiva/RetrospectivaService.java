@@ -1,5 +1,6 @@
 package com.tmansonetto.retroapp.retrospectiva;
 
+import com.tmansonetto.retroapp.exception.RetrospectivaNaoEncontradaException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,5 +27,12 @@ public class RetrospectivaService {
                 .stream()
                 .map(RetrospectivaResumoResponse::of)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public RetrospectivaResponse buscarPorId(Integer id) {
+        Retrospectiva retrospectiva = retrospectivaRepository.findById(id)
+                .orElseThrow(() -> new RetrospectivaNaoEncontradaException(id));
+        return RetrospectivaResponse.of(retrospectiva);
     }
 }

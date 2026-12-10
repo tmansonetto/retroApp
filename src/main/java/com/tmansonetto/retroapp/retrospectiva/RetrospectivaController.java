@@ -1,6 +1,5 @@
 package com.tmansonetto.retroapp.retrospectiva;
 
-
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -35,5 +34,10 @@ public class RetrospectivaController {
     @GetMapping
     public List<RetrospectivaResumoResponse> listar() {
         return retrospectivaService.listar();
+    }
+
+    @GetMapping("/{id}")
+    public RetrospectivaResponse buscarPorId(@PathVariable Integer id) {
+        return retrospectivaService.buscarPorId(id);
     }
 }

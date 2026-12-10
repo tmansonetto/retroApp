@@ -11,6 +11,7 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail tratarValidacao(MethodArgumentNotValidException ex) {
         Map<String, String> errors = new LinkedHashMap<>();
@@ -23,6 +24,13 @@ public class GlobalExceptionHandler {
         ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,"Um ou mais campos inválidos");
         problema.setTitle("Dados inválidos");
         problema.setProperty("erros", errors);
+        return problema;
+    }
+
+    @ExceptionHandler(RetrospectivaNaoEncontradaException.class)
+    public ProblemDetail tratarRetrospectivaNaoEncontrada(RetrospectivaNaoEncontradaException ex) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+        problema.setTitle("Retrospectiva não encontrada");
         return problema;
     }
 }

@@ -43,6 +43,21 @@ class RetrospectivaControllerTests {
     }
 
     @Test
+    void buscarRetrospectivaPorIdRetornar200() throws Exception {
+        Retrospectiva salva = retrospectivaRepository.save(new Retrospectiva("Sprint2025", "Teste retornar 200"));
+
+        mockMvc.perform(get("/retrospectivas/{id}", salva.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(salva.getId()))
+                .andExpect(jsonPath("$.titulo").value("Sprint2025"))
+                .andExpect(jsonPath("$.descricao").value("Teste retornar 200"))
+                .andExpect(jsonPath("$.status").value("ABERTA"))
+                .andExpect(jsonPath("$.dataCriacao").isNotEmpty())
+                .andExpect(jsonPath("$.dataEncerramento").isEmpty());
+
+    }
+
+    @Test
     void retornar400QuandoTituloEmBranco() throws Exception {
         String json = """
                 {"titulo": "", "descricao": "Vamos encerrar a sprint!"}
@@ -77,6 +92,17 @@ class RetrospectivaControllerTests {
                         .content(json))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.erros.titulo").value("O título deve ter no máximo 120 caracteres"));
+    }
+
+    @Test
+    void buscarRetrospectivaPorIdRetornar404() throws Exception {
+
+        int idInexistente = 199999;
+
+        mockMvc.perform(get("/retrospectivas/{id}", idInexistente))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.title").value("Retrospectiva não encontrada"))
+                .andExpect(jsonPath("$.detail").value("Retrospectiva não encontrada com o id " + idInexistente ));
     }
 
     @Test
