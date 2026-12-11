@@ -33,4 +33,11 @@ public class GlobalExceptionHandler {
         problema.setTitle("Retrospectiva não encontrada");
         return problema;
     }
+
+    @ExceptionHandler(RetrospectivaEncerradaException.class)
+    public ProblemDetail tratarRetrospectivaEncerrada(RetrospectivaEncerradaException ex) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        problema.setTitle("Retrospectiva já encerrada");
+        return problema;
+    }
 }

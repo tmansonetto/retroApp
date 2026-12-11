@@ -40,4 +40,10 @@ public class RetrospectivaController {
     public RetrospectivaResponse buscarPorId(@PathVariable Integer id) {
         return retrospectivaService.buscarPorId(id);
     }
+
+    @PatchMapping("/{id}/encerrar")
+    public RetrospectivaResponse encerrar(@PathVariable Integer id) {
+        return retrospectivaService.encerrar(id);
+    }
+
 }

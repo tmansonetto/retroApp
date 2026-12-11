@@ -35,4 +35,12 @@ public class RetrospectivaService {
                 .orElseThrow(() -> new RetrospectivaNaoEncontradaException(id));
         return RetrospectivaResponse.of(retrospectiva);
     }
+
+    @Transactional
+    public RetrospectivaResponse encerrar(Integer id) {
+        Retrospectiva retrospectiva = retrospectivaRepository.findById(id)
+                .orElseThrow(() -> new RetrospectivaNaoEncontradaException(id));
+        retrospectiva.encerrar();
+        return RetrospectivaResponse.of(retrospectiva);
+    }
 }
