@@ -40,7 +40,8 @@ class RetrospectivaControllerTests {
                 .andExpect(jsonPath("$.id").isNumber())
                 .andExpect(jsonPath("$.titulo").value("Retrospectiva01"))
                 .andExpect(jsonPath("$.descricao").value("Vamos encerrar a sprint!"))
-                .andExpect(jsonPath("$.status").value("ABERTA"));
+                .andExpect(jsonPath("$.status").value("ABERTA"))
+                .andExpect(jsonPath("$.codigoAcesso").isNotEmpty());
     }
 
     @Test
@@ -54,7 +55,9 @@ class RetrospectivaControllerTests {
                 .andExpect(jsonPath("$.descricao").value("Teste retornar 200"))
                 .andExpect(jsonPath("$.status").value("ABERTA"))
                 .andExpect(jsonPath("$.dataCriacao").isNotEmpty())
-                .andExpect(jsonPath("$.dataEncerramento").isEmpty());
+                .andExpect(jsonPath("$.dataEncerramento").isEmpty())
+                .andExpect(jsonPath("$.codigoAcesso").value(salva.getCodigoAcesso().toString()));
+
 
     }
 
@@ -187,7 +190,8 @@ class RetrospectivaControllerTests {
                 .andExpect(jsonPath("$[0].dataEncerramento").isEmpty())
                 .andExpect(jsonPath("$[0].descricao").doesNotExist())
                 .andExpect(jsonPath("$[1].id").value(antiga.getId()))
-                .andExpect(jsonPath("$[1].titulo").value("Sprint01"));
+                .andExpect(jsonPath("$[1].titulo").value("Sprint01"))
+                .andExpect(jsonPath("$[0].codigoAcesso").doesNotExist());
     }
 
     @Test
@@ -231,5 +235,31 @@ class RetrospectivaControllerTests {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.title").value("Retrospectiva não encontrada"))
                 .andExpect(jsonPath("$.detail").value("Retrospectiva não encontrada com o id " + idInexistente));
+    }
+
+    @Test
+    void acessarRetrospectivaPorCodigoRetornar200() throws Exception {
+        Retrospectiva salva = retrospectivaRepository.save(new Retrospectiva("Sprint01", "Primeira"));
+
+        mockMvc.perform(get("/acesso/{codigoAcesso}", salva.getCodigoAcesso()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.titulo").value("Sprint01"))
+                .andExpect(jsonPath("$.descricao").value("Primeira"))
+                .andExpect(jsonPath("$.status").value("ABERTA"))
+                .andExpect(jsonPath("$.dataCriacao").isNotEmpty())
+                .andExpect(jsonPath("$.dataEncerramento").isEmpty())
+                .andExpect(jsonPath("$.id").doesNotExist())
+                .andExpect(jsonPath("$.codigoAcesso").doesNotExist());
+
+    }
+
+    @Test
+    void acessarRetrospectivaPorCodigoInexistenteRetornar404() throws Exception {
+        UUID codigoInexistente = UUID.randomUUID();
+
+        mockMvc.perform(get("/acesso/{codigoAcesso}", codigoInexistente))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.title").value("Retrospectiva não encontrada"))
+                .andExpect(jsonPath("$.detail").value("Retrospectiva não encontrada com o código " + codigoInexistente));
     }
 }

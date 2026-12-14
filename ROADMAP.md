@@ -56,10 +56,12 @@ e revisa o que você entregar.
 - [x] **US1.4** Como administrador, quero encerrar uma retrospectiva.
       *Aceite:* registra a data de encerramento; encerrar uma retro já encerrada é erro de negócio
       (409); id inexistente retorna 404.
-- [ ] **US1.5** Como administrador, quero que cada retrospectiva tenha um link de acesso exclusivo,
+- [x] **US1.5** Como administrador, quero que cada retrospectiva tenha um link de acesso exclusivo,
       impossível de adivinhar, para compartilhar com a equipe.
       *Aceite:* o link é gerado na criação; dois links nunca se repetem; conhecer o link de uma retro
       não permite chegar a outra; o participante nunca usa o identificador numérico.
+      *Entregue:* código de acesso UUID (migration V2); o administrador vê o código no detalhe e na criação;
+      o participante acessa por `GET /acesso/{codigoAcesso}`, sem receber o id; código inexistente retorna 404.
 - [ ] **US1.6** Como administrador, quero definir, ao criar a retro: o máximo de votos por participante
       (padrão 3, mínimo 1), se os cartões começam ocultos, se a votação começa desabilitada, se a
       contagem de votos é visível, se só é permitido um voto por cartão e se o autor dos cartões é exibido.

@@ -1,6 +1,7 @@
 package com.tmansonetto.retroapp.retrospectiva;
 
 import java.time.Instant;
+import java.util.UUID;
 
 public record RetrospectivaResponse(
         Integer id,
@@ -8,7 +9,8 @@ public record RetrospectivaResponse(
         String descricao,
         RetrospectivaStatus status,
         Instant dataCriacao,
-        Instant dataEncerramento
+        Instant dataEncerramento,
+        UUID codigoAcesso
 ) {
     public static RetrospectivaResponse of(Retrospectiva retrospectiva) {
         return new RetrospectivaResponse(
@@ -17,7 +19,8 @@ public record RetrospectivaResponse(
                 retrospectiva.getDescricao(),
                 retrospectiva.getStatus(),
                 retrospectiva.getDataCriacao(),
-                retrospectiva.getDataEncerramento()
+                retrospectiva.getDataEncerramento(),
+                retrospectiva.getCodigoAcesso()
         );
 
     }

@@ -30,7 +30,7 @@ Legenda: ✅ entregue · 🚧 em andamento · ⬜ planejado
 - ⬜ Cartões por coluna, com participante anônimo por padrão e apelido opcional
 - ⬜ Votação nos cartões
 - ⬜ Itens de ação com responsável e status
-- ⬜ Login do administrador e acesso dos participantes por link exclusivo
+- 🚧 Login do administrador e acesso dos participantes por link exclusivo (link exclusivo entregue)
 - ⬜ Atualização em tempo real entre os participantes
 - ⬜ Integração com outro sistema por mensageria (Mini-Jira)
 - ⬜ Documentação interativa da API (OpenAPI/Swagger)
@@ -183,6 +183,7 @@ GET http://localhost:8080/actuator/health
 | `POST` | `/retrospectivas` | Cria uma retrospectiva (`titulo` obrigatório até 120; `descricao` opcional até 500) | `201` + `Location`; `400` com a lista de erros |
 | `GET` | `/retrospectivas` | Lista as retrospectivas, da mais recente para a mais antiga | `200` (lista vazia: `[]`) |
 | `GET` | `/retrospectivas/{id}` | Detalha uma retrospectiva | `200`; `404` se o id não existir |
+| `GET` | `/acesso/{codigoAcesso}` | Acesso do participante pelo link exclusivo (sem `id` nem código na resposta) | `200`; `404` se o código não existir |
 | `PATCH` | `/retrospectivas/{id}/encerrar` | Encerra a retrospectiva e registra a data de encerramento | `200` com a retro atualizada; `404` se o id não existir; `409` se já estiver encerrada |
 
 ### Rodando os testes

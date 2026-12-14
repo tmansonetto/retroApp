@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class RetrospectivaService {
@@ -42,5 +43,12 @@ public class RetrospectivaService {
                 .orElseThrow(() -> new RetrospectivaNaoEncontradaException(id));
         retrospectiva.encerrar();
         return RetrospectivaResponse.of(retrospectiva);
+    }
+
+    @Transactional(readOnly = true)
+    public RetrospectivaAcessoResponse buscarPorCodigoAcesso(UUID codigoAcesso) {
+        Retrospectiva retrospectiva = retrospectivaRepository.findByCodigoAcesso(codigoAcesso)
+                .orElseThrow(() -> new RetrospectivaNaoEncontradaException(codigoAcesso));
+        return RetrospectivaAcessoResponse.of(retrospectiva);
     }
 }

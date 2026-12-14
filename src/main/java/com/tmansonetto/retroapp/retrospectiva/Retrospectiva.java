@@ -4,6 +4,7 @@ import com.tmansonetto.retroapp.exception.RetrospectivaEncerradaException;
 import jakarta.persistence.*;
 
 import java.time.Instant;
+import java.util.UUID;
 
 @Entity
 @Table(name = "retrospectiva")
@@ -28,11 +29,15 @@ public class Retrospectiva {
     @Column(nullable = true)
     private Instant dataEncerramento;
 
+    @Column(name = "codigo_acesso", nullable = false, unique = true, updatable = false)
+    private UUID codigoAcesso;
+
     public Retrospectiva(String titulo, String descricao) {
         this.titulo = titulo;
         this.descricao = descricao;
         this.status = RetrospectivaStatus.ABERTA;
         this.dataCriacao = Instant.now();
+        this.codigoAcesso = UUID.randomUUID();
     }
 
     protected Retrospectiva() {
@@ -68,6 +73,10 @@ public class Retrospectiva {
 
     public Integer getId() {
         return id;
+    }
+
+    public UUID getCodigoAcesso() {
+        return codigoAcesso;
     }
 
     public void encerrar() {

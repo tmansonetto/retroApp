@@ -46,4 +46,5 @@ public class RetrospectivaController {
         return retrospectivaService.encerrar(id);
     }
 
+
 }
