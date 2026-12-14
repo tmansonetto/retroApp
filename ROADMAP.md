@@ -53,8 +53,9 @@ e revisa o que você entregar.
 - [x] **US1.3** Como administrador, quero ver os detalhes de uma retrospectiva.
       *Aceite:* retorna 200 com todos os dados da retro; id inexistente retorna 404 com mensagem de
       registro não localizado.
-- [ ] **US1.4** Como administrador, quero encerrar uma retrospectiva.
-      *Aceite:* registra a data de encerramento; encerrar uma retro já encerrada é erro de negócio.
+- [x] **US1.4** Como administrador, quero encerrar uma retrospectiva.
+      *Aceite:* registra a data de encerramento; encerrar uma retro já encerrada é erro de negócio
+      (409); id inexistente retorna 404.
 - [ ] **US1.5** Como administrador, quero que cada retrospectiva tenha um link de acesso exclusivo,
       impossível de adivinhar, para compartilhar com a equipe.
       *Aceite:* o link é gerado na criação; dois links nunca se repetem; conhecer o link de uma retro

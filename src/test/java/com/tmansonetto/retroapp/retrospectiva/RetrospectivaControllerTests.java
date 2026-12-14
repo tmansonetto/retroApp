@@ -8,10 +8,11 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.UUID;
+
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
@@ -102,7 +103,7 @@ class RetrospectivaControllerTests {
         mockMvc.perform(get("/retrospectivas/{id}", idInexistente))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.title").value("Retrospectiva não encontrada"))
-                .andExpect(jsonPath("$.detail").value("Retrospectiva não encontrada com o id " + idInexistente ));
+                .andExpect(jsonPath("$.detail").value("Retrospectiva não encontrada com o id " + idInexistente));
     }
 
     @Test
@@ -196,5 +197,39 @@ class RetrospectivaControllerTests {
         mockMvc.perform(get("/retrospectivas"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void encerrarRetrospectivaRetornar200() throws Exception {
+        Retrospectiva salva = retrospectivaRepository.save(new Retrospectiva("Sprint01", "Primeira"));
+
+        mockMvc.perform(patch("/retrospectivas/{id}/encerrar", salva.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(salva.getId()))
+                .andExpect(jsonPath("$.status").value("ENCERRADA"))
+                .andExpect(jsonPath("$.dataEncerramento").isNotEmpty());
+
+    }
+
+    @Test
+    void encerrarRetrospectivaJaEncerradaRetornar409() throws Exception {
+        Retrospectiva salva = retrospectivaRepository.save(new Retrospectiva("Sprint01", "Primeira"));
+
+        mockMvc.perform(patch("/retrospectivas/{id}/encerrar", salva.getId()))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(patch("/retrospectivas/{id}/encerrar", salva.getId()))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.title").value("Retrospectiva já encerrada"))
+                .andExpect(jsonPath("$.detail").value("Retrospectiva já encerrada com o id " + salva.getId()));
+    }
+
+    @Test
+    void encerrarRetrospectivaInexistenteRetornar404() throws Exception {
+        Integer idInexistente = 9999999;
+        mockMvc.perform(patch("/retrospectivas/{id}/encerrar", idInexistente))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.title").value("Retrospectiva não encontrada"))
+                .andExpect(jsonPath("$.detail").value("Retrospectiva não encontrada com o id " + idInexistente));
     }
 }
