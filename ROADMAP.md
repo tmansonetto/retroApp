@@ -62,10 +62,15 @@ e revisa o que você entregar.
       não permite chegar a outra; o participante nunca usa o identificador numérico.
       *Entregue:* código de acesso UUID (migration V2); o administrador vê o código no detalhe e na criação;
       o participante acessa por `GET /acesso/{codigoAcesso}`, sem receber o id; código inexistente retorna 404.
-- [ ] **US1.6** Como administrador, quero definir, ao criar a retro: o máximo de votos por participante
-      (padrão 3, mínimo 1), se os cartões começam ocultos, se a votação começa desabilitada, se a
-      contagem de votos é visível, se só é permitido um voto por cartão e se o autor dos cartões é exibido.
-      *Aceite:* valores padrão aplicados quando não informados; valores inválidos retornam 400.
+- [x] **US1.6** Como administrador, quero definir, ao criar a retro: o máximo de votos por participante
+      (padrão 3, mínimo 1), se os cartões começam ocultos (padrão: sim), se a votação começa
+      desabilitada (padrão: sim) e se a contagem de votos é visível (padrão: não).
+      *Aceite:* valores padrão aplicados quando não informados; valores inválidos retornam 400; se a
+      votação for criada habilitada, os cartões nascem visíveis automaticamente.
+      *Entregue:* quatro colunas novas em `retrospectiva` (migration V3), definidas só na criação; campos
+      opcionais no `POST /retrospectivas` (`maxVotosPorParticipante`, `cartoesOcultos`, `votacaoHabilitada`,
+      `contagemVotosVisivel`); com `votacaoHabilitada = true` os cartões nascem visíveis, mesmo que o
+      cliente envie `cartoesOcultos = true`; máximo de votos menor que 1 retorna 400.
 
 ## Sprint 2 — Colunas e cartões
 - [ ] **US2.1** Como administrador, quero escolher, ao criar a retro, entre modelos prontos de colunas
@@ -78,29 +83,33 @@ e revisa o que você entregar.
 - [ ] **US2.3** Como participante, quero ver o quadro completo pelo link: colunas com seus cartões,
       em poucas consultas ao banco.
       *Aceite:* com cartões ocultos, a API não devolve o texto dos cartões de outras pessoas; cada
-      cartão indica se é do próprio participante; o autor só aparece se a retro estiver configurada
-      para exibi-lo.
+      cartão indica se é do próprio participante; o autor dos cartões não é exibido a outros participantes.
 - [ ] **US2.4** Como participante, quero editar e apagar somente os meus cartões.
       *Aceite:* tentar alterar o cartão de outra pessoa é recusado; não é possível em retro encerrada.
 - [ ] **US2.5** Como administrador, quero editar e apagar qualquer cartão.
 - [ ] **US2.6** Como administrador, quero revelar os cartões durante a cerimônia, quando a retro
       começou com eles ocultos.
-      *Aceite:* depois de revelados, todos os participantes veem os cartões de todos.
+      *Aceite:* depois de revelados, todos os participantes veem os cartões de todos; a revelação é
+      definitiva (os cartões não voltam a ficar ocultos).
 
 ## Sprint 3 — Votos e ações
 - [ ] **US3.1** Como participante, quero votar em cartões, respeitando o limite de votos definido
       pelo administrador.
       *Aceite:* o limite é contado por participante; ultrapassá-lo, votar com a votação desabilitada
-      ou votar em retro encerrada é erro de negócio; com "um voto por cartão", votar duas vezes no
-      mesmo cartão é erro de negócio.
+      ou votar em retro encerrada é erro de negócio; cada participante vota no máximo uma vez em
+      um mesmo cartão (regra fixa, não configurável); votar de novo no mesmo cartão é erro de negócio.
 - [ ] **US3.2** Como participante, quero retirar um voto meu.
       *Aceite:* o voto retirado volta a ficar disponível dentro do limite.
 - [ ] **US3.3** Como participante, quero ver os cartões ordenados por número de votos.
       *Aceite:* com a contagem configurada como oculta, a API não devolve os totais.
 - [ ] **US3.4** Como administrador, quero liberar a votação durante a cerimônia, quando a retro
       começou com ela desabilitada.
+      *Aceite:* ao liberar a votação, os cartões ainda ocultos passam a ficar visíveis automaticamente.
 - [ ] **US3.5** Como administrador, quero registrar ações (descrição, responsável, prazo) a partir de um cartão.
 - [ ] **US3.6** Como desenvolvedor do front, quero a API documentada e navegável no navegador.
+- [ ] **US3.7** Como administrador, quero exibir a contagem de votos para todos a qualquer momento, quando a
+      retro começou com ela oculta.
+      *Aceite:* depois de exibida, todos os participantes veem os totais de votos.
 
 ## Sprint 4 — Segurança
 - [ ] **US4.1** Como administrador, quero fazer login.

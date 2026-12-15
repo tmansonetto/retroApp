@@ -15,6 +15,25 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+/**
+ * Testes de integração da API HTTP de retrospectivas.
+ *
+ * <p>Para que serve: verifica o comportamento das rotas de ponta a ponta, do jeito que um cliente as
+ * enxergaria. Cobre status HTTP, cabeçalhos, campos do JSON e mensagens de erro. Uma requisição passa por
+ * todas as camadas reais: {@link RetrospectivaController}/{@link AcessoController} →
+ * {@link RetrospectivaService} → {@link RetrospectivaRepository} → PostgreSQL, além do
+ * {@code GlobalExceptionHandler} nos casos de erro.</p>
+ *
+ * <ul>
+ *   <li>{@link SpringBootTest}: sobe a aplicação completa, com o banco real configurado em application.properties;</li>
+ *   <li>{@link AutoConfigureMockMvc}: fornece o {@link MockMvc} para simular requisições HTTP;</li>
+ *   <li>{@link Transactional} na classe: cada teste roda em uma transação desfeita (rollback) no final,
+ *       então os dados criados em um teste não "vazam" para os outros nem ficam no banco.</li>
+ * </ul>
+ *
+ * <p>Padrão usado nos testes: <b>Arrange</b> (preparar dados, às vezes salvando direto pelo repositório),
+ * <b>Act</b> ({@code mockMvc.perform(...)}) e <b>Assert</b> ({@code andExpect(...)}).</p>
+ */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
@@ -23,11 +42,15 @@ class RetrospectivaControllerTests {
     @Autowired
     private MockMvc mockMvc;
 
+    // Usado para preparar o cenário (inserir/limpar dados) sem passar pela API.
     @Autowired
     private RetrospectivaRepository retrospectivaRepository;
 
+    // ---------- POST /retrospectivas: criação ----------
+
     @Test
     void criarRetrospectivaERetornar201() throws Exception {
+        // Text block (""" ... """): string de várias linhas, prática para escrever JSON.
         String json = """
                 {"titulo": "Retrospectiva01", "descricao": "Vamos encerrar a sprint!"}
                 """;
@@ -36,6 +59,7 @@ class RetrospectivaControllerTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isCreated())
+                // O controller monta o cabeçalho Location com a URL do recurso criado.
                 .andExpect(header().string("Location", containsString("/retrospectivas/")))
                 .andExpect(jsonPath("$.id").isNumber())
                 .andExpect(jsonPath("$.titulo").value("Retrospectiva01"))
@@ -45,8 +69,89 @@ class RetrospectivaControllerTests {
     }
 
     @Test
+    void criarRetrospectivaAplicaConfiguracoesPadrao() throws Exception {
+        String json = """
+                {"titulo": "Sprint01"}
+                """;
+        mockMvc.perform(post("/retrospectivas")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.maxVotosPorParticipante").value(3))
+                .andExpect(jsonPath("$.cartoesOcultos").value(true))
+                .andExpect(jsonPath("$.votacaoHabilitada").value(false))
+                .andExpect(jsonPath("$.contagemVotosVisivel").value(false));
+
+    }
+
+    @Test
+    void criarRetrospectivaComConfiguracoesInformadas() throws Exception {
+        String json = """
+                        {"titulo": "Sprint01",
+                        "maxVotosPorParticipante":5,
+                        "contagemVotosVisivel":true}
+                """;
+        mockMvc.perform(post("/retrospectivas")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.maxVotosPorParticipante").value(5))
+                .andExpect(jsonPath("$.cartoesOcultos").value(true))
+                .andExpect(jsonPath("$.votacaoHabilitada").value(false))
+                .andExpect(jsonPath("$.contagemVotosVisivel").value(true));
+    }
+
+    @Test
+    void criarRetrospectivaComVotacaoHabilitadaDeixaCartoesVisiveis() throws Exception {
+        String json = """
+                                {"titulo": "Sprint01",
+                                "votacaoHabilitada":true}
+                """;
+        mockMvc.perform(post("/retrospectivas")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.votacaoHabilitada").value(true))
+                .andExpect(jsonPath("$.contagemVotosVisivel").value(false))
+                .andExpect(jsonPath("$.cartoesOcultos").value(false))
+                .andExpect(jsonPath("$.maxVotosPorParticipante").value(3));
+    }
+
+    @Test
+    void criarRetrospectivaVotacaoHabilitadaIgnoraCartoesOcultos() throws Exception {
+        String json = """
+                                    {"titulo": "Sprint01",
+                                    "votacaoHabilitada":true,
+                                    "cartoesOcultos":true}
+                """;
+        mockMvc.perform(post("/retrospectivas")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.votacaoHabilitada").value(true))
+                .andExpect(jsonPath("$.cartoesOcultos").value(false))
+                .andExpect(jsonPath("$.maxVotosPorParticipante").value(3))
+                .andExpect(jsonPath("$.contagemVotosVisivel").value(false));
+    }
+
+    @Test
+    void retornar400QuandoMaxVotosMenorQueUm() throws Exception {
+        String json = """
+                  {"titulo": "Sprint01",
+                   "maxVotosPorParticipante":0}                                      
+                """;
+        mockMvc.perform(post("/retrospectivas")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erros.maxVotosPorParticipante").value("O máximo de votos por participante deve ser no mínimo 1"));
+    }
+
+    // ---------- GET /retrospectivas/{id}: busca por id ----------
+
+    @Test
     void buscarRetrospectivaPorIdRetornar200() throws Exception {
-        Retrospectiva salva = retrospectivaRepository.save(new Retrospectiva("Sprint2025", "Teste retornar 200"));
+        Retrospectiva salva = retrospectivaRepository.save(novaRetrospectiva("Sprint2025", "Teste retornar 200"));
 
         mockMvc.perform(get("/retrospectivas/{id}", salva.getId()))
                 .andExpect(status().isOk())
@@ -61,6 +166,9 @@ class RetrospectivaControllerTests {
 
     }
 
+    // ---------- Validações do CriarRetrospectivaRequest (400 via GlobalExceptionHandler) ----------
+    // Os testes abaixo exploram os limites: 120/121 caracteres no título e 500/501 na descrição.
+
     @Test
     void retornar400QuandoTituloEmBranco() throws Exception {
         String json = """
@@ -70,6 +178,7 @@ class RetrospectivaControllerTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isBadRequest())
+                // "$.erros.titulo": campo extra que o GlobalExceptionHandler adiciona ao ProblemDetail.
                 .andExpect(jsonPath("$.erros.titulo").value("O título da retrospectiva é obrigatório"));
     }
 
@@ -101,6 +210,7 @@ class RetrospectivaControllerTests {
     @Test
     void buscarRetrospectivaPorIdRetornar404() throws Exception {
 
+        // Id alto o bastante para não existir; o service lança RetrospectivaNaoEncontradaException.
         int idInexistente = 199999;
 
         mockMvc.perform(get("/retrospectivas/{id}", idInexistente))
@@ -174,11 +284,15 @@ class RetrospectivaControllerTests {
                 .andExpect(jsonPath("$.descricao").isEmpty());
     }
 
+    // ---------- GET /retrospectivas: listagem resumida ----------
+
     @Test
     void listarRetrospectivasOrdenadasPorDataCriacaoDesc() throws Exception {
+        // Limpa a tabela para o teste controlar exatamente o que existe.
+        // Por causa do @Transactional, essa exclusão também é desfeita ao final do teste.
         retrospectivaRepository.deleteAll();
-        Retrospectiva antiga = retrospectivaRepository.save(new Retrospectiva("Sprint01", "Primeira"));
-        Retrospectiva recente = retrospectivaRepository.save(new Retrospectiva("Sprint02", "Segunda"));
+        Retrospectiva antiga = retrospectivaRepository.save(novaRetrospectiva("Sprint01", "Primeira"));
+        Retrospectiva recente = retrospectivaRepository.save(novaRetrospectiva("Sprint02", "Segunda"));
 
         mockMvc.perform(get("/retrospectivas"))
                 .andExpect(status().isOk())
@@ -188,6 +302,7 @@ class RetrospectivaControllerTests {
                 .andExpect(jsonPath("$[0].status").value("ABERTA"))
                 .andExpect(jsonPath("$[0].dataCriacao").isNotEmpty())
                 .andExpect(jsonPath("$[0].dataEncerramento").isEmpty())
+                // descricao e codigoAcesso não fazem parte do RetrospectivaResumoResponse.
                 .andExpect(jsonPath("$[0].descricao").doesNotExist())
                 .andExpect(jsonPath("$[1].id").value(antiga.getId()))
                 .andExpect(jsonPath("$[1].titulo").value("Sprint01"))
@@ -203,9 +318,11 @@ class RetrospectivaControllerTests {
                 .andExpect(jsonPath("$", hasSize(0)));
     }
 
+    // ---------- PATCH /retrospectivas/{id}/encerrar: encerramento ----------
+
     @Test
     void encerrarRetrospectivaRetornar200() throws Exception {
-        Retrospectiva salva = retrospectivaRepository.save(new Retrospectiva("Sprint01", "Primeira"));
+        Retrospectiva salva = retrospectivaRepository.save(novaRetrospectiva("Sprint01", "Primeira"));
 
         mockMvc.perform(patch("/retrospectivas/{id}/encerrar", salva.getId()))
                 .andExpect(status().isOk())
@@ -217,11 +334,13 @@ class RetrospectivaControllerTests {
 
     @Test
     void encerrarRetrospectivaJaEncerradaRetornar409() throws Exception {
-        Retrospectiva salva = retrospectivaRepository.save(new Retrospectiva("Sprint01", "Primeira"));
+        Retrospectiva salva = retrospectivaRepository.save(novaRetrospectiva("Sprint01", "Primeira"));
 
+        // Primeiro encerramento: funciona.
         mockMvc.perform(patch("/retrospectivas/{id}/encerrar", salva.getId()))
                 .andExpect(status().isOk());
 
+        // Segundo encerramento: Retrospectiva.encerrar() lança RetrospectivaEncerradaException -> 409.
         mockMvc.perform(patch("/retrospectivas/{id}/encerrar", salva.getId()))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.title").value("Retrospectiva já encerrada"))
@@ -237,9 +356,11 @@ class RetrospectivaControllerTests {
                 .andExpect(jsonPath("$.detail").value("Retrospectiva não encontrada com o id " + idInexistente));
     }
 
+    // ---------- GET /acesso/{codigoAcesso}: link dos participantes (AcessoController) ----------
+
     @Test
     void acessarRetrospectivaPorCodigoRetornar200() throws Exception {
-        Retrospectiva salva = retrospectivaRepository.save(new Retrospectiva("Sprint01", "Primeira"));
+        Retrospectiva salva = retrospectivaRepository.save(novaRetrospectiva("Sprint01", "Primeira"));
 
         mockMvc.perform(get("/acesso/{codigoAcesso}", salva.getCodigoAcesso()))
                 .andExpect(status().isOk())
@@ -248,6 +369,7 @@ class RetrospectivaControllerTests {
                 .andExpect(jsonPath("$.status").value("ABERTA"))
                 .andExpect(jsonPath("$.dataCriacao").isNotEmpty())
                 .andExpect(jsonPath("$.dataEncerramento").isEmpty())
+                // O RetrospectivaAcessoResponse não deve expor dados internos ao participante.
                 .andExpect(jsonPath("$.id").doesNotExist())
                 .andExpect(jsonPath("$.codigoAcesso").doesNotExist());
 
@@ -261,5 +383,9 @@ class RetrospectivaControllerTests {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.title").value("Retrospectiva não encontrada"))
                 .andExpect(jsonPath("$.detail").value("Retrospectiva não encontrada com o código " + codigoInexistente));
+    }
+
+    private Retrospectiva novaRetrospectiva(String titulo, String descricao) {
+        return new Retrospectiva(titulo, descricao, 3, true, false, false);
     }
 }

@@ -9,31 +9,74 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * Tratador global de erros da API.
+ *
+ * <p>Para que serve: transforma exceções lançadas em qualquer parte da aplicação em respostas HTTP
+ * padronizadas, com o status correto (400, 404, 409...) e um corpo JSON no formato
+ * <b>Problem Details (RFC 9457)</b>: campos {@code type}, {@code title}, {@code status}, {@code detail}
+ * e {@code instance}.</p>
+ *
+ * <p>Como interage com as outras classes:
+ * <ul>
+ *   <li>{@link RestControllerAdvice} faz o Spring "aplicar" esta classe a todos os controllers
+ *       ({@code RetrospectivaController} e {@code AcessoController}). Quando um deles, ou algo que ele
+ *       chama (como o {@code RetrospectivaService} ou a entidade {@code Retrospectiva}), lança uma exceção,
+ *       o Spring procura aqui um método {@link ExceptionHandler} para aquele tipo de exceção.</li>
+ *   <li>Assim, o controller e o service não precisam saber nada de HTTP: só lançam a exceção de negócio,
+ *       e quem decide o código de status é esta classe.</li>
+ * </ul></p>
+ */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    /**
+     * Erros de validação do corpo da requisição (400 Bad Request).
+     *
+     * <p>Lançada pelo Spring quando um parâmetro anotado com {@code @Valid} (por exemplo, o
+     * {@code CriarRetrospectivaRequest} no {@code RetrospectivaController.criar}) viola alguma regra
+     * do Bean Validation ({@code @NotBlank}, {@code @Size}...).</p>
+     *
+     * <p>Exemplo de resposta: {@code {"title": "Dados inválidos", "erros": {"titulo": "O título ... é obrigatório"}}}</p>
+     */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail tratarValidacao(MethodArgumentNotValidException ex) {
+        // LinkedHashMap mantém a ordem em que os erros foram encontrados.
         Map<String, String> errors = new LinkedHashMap<>();
         ex.getBindingResult()
                 .getFieldErrors()
+                // putIfAbsent: se um mesmo campo tiver mais de um erro, guarda apenas o primeiro.
                 .forEach((error) -> errors
                         .putIfAbsent(error.getField()
                                 , error.getDefaultMessage()));
 
         ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,"Um ou mais campos inválidos");
         problema.setTitle("Dados inválidos");
+        // setProperty adiciona um campo extra ("erros") ao JSON padrão do ProblemDetail.
         problema.setProperty("erros", errors);
         return problema;
     }
 
+    /**
+     * Retrospectiva inexistente (404 Not Found).
+     *
+     * <p>Lançada pelo {@code RetrospectivaService} quando a busca por id ou por código de acesso
+     * não encontra nenhum registro no banco.</p>
+     */
     @ExceptionHandler(RetrospectivaNaoEncontradaException.class)
     public ProblemDetail tratarRetrospectivaNaoEncontrada(RetrospectivaNaoEncontradaException ex) {
+        // A mensagem da exceção ("Retrospectiva não encontrada com o id X") vira o campo "detail".
         ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
         problema.setTitle("Retrospectiva não encontrada");
         return problema;
     }
 
+    /**
+     * Tentativa de encerrar uma retrospectiva que já está encerrada (409 Conflict).
+     *
+     * <p>Lançada pela própria entidade, no método {@code Retrospectiva.encerrar()}. O 409 indica que a
+     * requisição é válida, mas conflita com o estado atual do recurso.</p>
+     */
     @ExceptionHandler(RetrospectivaEncerradaException.class)
     public ProblemDetail tratarRetrospectivaEncerrada(RetrospectivaEncerradaException ex) {
         ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());

@@ -25,7 +25,7 @@ O objetivo não é apenas "fazer funcionar", e sim construir um backend com prá
 
 Legenda: ✅ entregue · 🚧 em andamento · ⬜ planejado
 
-- 🚧 Criar, listar, editar e excluir retrospectivas (criar, listar, detalhar e encerrar entregues)
+- 🚧 Criar, listar, editar e excluir retrospectivas (criar com configurações, listar, detalhar e encerrar entregues)
 - ⬜ Colunas configuráveis por retrospectiva
 - ⬜ Cartões por coluna, com participante anônimo por padrão e apelido opcional
 - ⬜ Votação nos cartões
@@ -93,8 +93,6 @@ erDiagram
         boolean cartoes_ocultos
         boolean votacao_habilitada
         boolean contagem_votos_visivel
-        boolean um_voto_por_cartao
-        boolean exibir_autor
     }
     PARTICIPANTE {
         int id PK
@@ -111,7 +109,7 @@ erDiagram
 - **Administrador**: não aparece no diagrama porque não é uma tabela. Existe um único administrador, com credenciais vindas de configuração externa.
 - **Participante**: não tem cadastro. É criado na primeira ação pelo link da retrospectiva e reconhecido depois pelo `identificador_secreto`, que liga a ele os cartões e votos. Esse identificador nunca é exposto a outras pessoas.
 - **Link de acesso**: usa o `codigo_acesso`, que não pode ser adivinhado. O participante nunca usa o `id` numérico da retrospectiva.
-- **Configuração**: guarda as regras definidas pelo administrador ao criar a retro (limite de votos, cartões ocultos, votação, exibição do autor etc.).
+- **Configuração**: guarda as regras definidas pelo administrador ao criar a retro (limite de votos, cartões ocultos, votação habilitada e contagem de votos visível).
 
 ---
 
@@ -180,7 +178,7 @@ GET http://localhost:8080/actuator/health
 
 | Método | Caminho | Descrição | Retorno |
 |---|---|---|---|
-| `POST` | `/retrospectivas` | Cria uma retrospectiva (`titulo` obrigatório até 120; `descricao` opcional até 500) | `201` + `Location`; `400` com a lista de erros |
+| `POST` | `/retrospectivas` | Cria uma retrospectiva (`titulo` obrigatório até 120; `descricao` opcional até 500; configurações opcionais: `maxVotosPorParticipante` (padrão 3, mínimo 1), `cartoesOcultos` (padrão `true`), `votacaoHabilitada` (padrão `false`; se `true`, os cartões nascem visíveis) e `contagemVotosVisivel` (padrão `false`)). `GET /retrospectivas/{id}` devolve também essas configurações | `201` + `Location`; `400` com a lista de erros |
 | `GET` | `/retrospectivas` | Lista as retrospectivas, da mais recente para a mais antiga | `200` (lista vazia: `[]`) |
 | `GET` | `/retrospectivas/{id}` | Detalha uma retrospectiva | `200`; `404` se o id não existir |
 | `GET` | `/acesso/{codigoAcesso}` | Acesso do participante pelo link exclusivo (sem `id` nem código na resposta) | `200`; `404` se o código não existir |
@@ -232,7 +230,7 @@ Sem o banco ou sem a variável, os testes falham ao carregar o contexto da aplic
 | Sprint | Tema | Situação |
 |---|---|---|
 | 0 | Fundação: projeto, GitHub, Docker Compose, versionamento do banco, health check | ✅ |
-| 1 | CRUD de retrospectivas, link exclusivo e configurações da retro | 🚧 |
+| 1 | CRUD de retrospectivas, link exclusivo e configurações da retro | ✅ |
 | 2 | Colunas e cartões | ⬜ |
 | 3 | Votos, itens de ação e documentação da API | ⬜ |
 | 4 | Segurança: login do administrador e proteção das operações | ⬜ |
