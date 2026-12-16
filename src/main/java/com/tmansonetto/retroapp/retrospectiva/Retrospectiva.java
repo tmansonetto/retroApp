@@ -16,6 +16,9 @@ import java.util.UUID;
  * <ul>
  *   <li>{@link RetrospectivaRepository} salva e busca objetos desta classe no banco;</li>
  *   <li>{@link RetrospectivaService} cria instâncias e chama as regras de negócio (como {@link #encerrar()});</li>
+ *   <li>Cada retrospectiva tem várias {@link Coluna}s. Quem aponta para a retrospectiva é a coluna
+ *       (campo {@code retrospectiva} da {@code Coluna}); esta classe não guarda a lista de colunas. Para
+ *       obtê-las, usa-se o {@link ColunaRepository#findByRetrospectivaIdOrderByOrdem};</li>
  *   <li>Os DTOs de saída ({@link RetrospectivaResponse}, {@link RetrospectivaResumoResponse} e
  *       {@link RetrospectivaAcessoResponse}) copiam dela só os campos que cada rota pode expor. A entidade
  *       nunca é devolvida diretamente na API;</li>

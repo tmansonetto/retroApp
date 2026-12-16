@@ -1,15 +1,19 @@
 package com.tmansonetto.retroapp.retrospectiva;
 
+import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -21,7 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * <p>Para que serve: verifica o comportamento das rotas de ponta a ponta, do jeito que um cliente as
  * enxergaria. Cobre status HTTP, cabeçalhos, campos do JSON e mensagens de erro. Uma requisição passa por
  * todas as camadas reais: {@link RetrospectivaController}/{@link AcessoController} →
- * {@link RetrospectivaService} → {@link RetrospectivaRepository} → PostgreSQL, além do
+ * {@link RetrospectivaService} → {@link RetrospectivaRepository}/{@link ColunaRepository} → PostgreSQL, além do
  * {@code GlobalExceptionHandler} nos casos de erro.</p>
  *
  * <ul>
@@ -46,6 +50,10 @@ class RetrospectivaControllerTests {
     @Autowired
     private RetrospectivaRepository retrospectivaRepository;
 
+    // Usado para conferir as colunas criadas, já que elas ainda não aparecem no JSON de resposta.
+    @Autowired
+    private ColunaRepository colunaRepository;
+
     // ---------- POST /retrospectivas: criação ----------
 
     @Test
@@ -68,8 +76,11 @@ class RetrospectivaControllerTests {
                 .andExpect(jsonPath("$.codigoAcesso").isNotEmpty());
     }
 
+    // ---------- POST /retrospectivas: configurações (valores padrão e regras) ----------
+
     @Test
     void criarRetrospectivaAplicaConfiguracoesPadrao() throws Exception {
+        // Só o título: todas as configurações devem receber os valores padrão do RetrospectivaService.
         String json = """
                 {"titulo": "Sprint01"}
                 """;
@@ -119,6 +130,7 @@ class RetrospectivaControllerTests {
 
     @Test
     void criarRetrospectivaVotacaoHabilitadaIgnoraCartoesOcultos() throws Exception {
+        // Pedido contraditório (votar com cartões ocultos): a votação prevalece e os cartões ficam visíveis.
         String json = """
                                     {"titulo": "Sprint01",
                                     "votacaoHabilitada":true,
@@ -134,8 +146,90 @@ class RetrospectivaControllerTests {
                 .andExpect(jsonPath("$.contagemVotosVisivel").value(false));
     }
 
+    // ---------- POST /retrospectivas: modelo de colunas (ModeloColunas) ----------
+    // Como as colunas não estão no JSON de resposta, os testes leem o id da resposta
+    // e consultam as colunas direto pelo ColunaRepository.
+
+    @Test
+    void criarRetrospectivaSemModeloCriaColunasDoModeloPadrao() throws Exception {
+        String json = """
+                                        {"titulo": "Sprint01"}
+                """;
+        // andReturn() devolve o resultado da requisição, para ler o corpo da resposta depois.
+        MvcResult resultado = mockMvc.perform(post("/retrospectivas")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        // JsonPath.read extrai um campo do JSON da resposta ("$.id" = campo id na raiz).
+        Integer id = JsonPath.read(resultado.getResponse().getContentAsString(), "$.id");
+
+        List<Coluna> colunas = colunaRepository.findByRetrospectivaIdOrderByOrdem(id);
+
+        assertThat(colunas).extracting(Coluna::getTitulo)
+                .containsExactly("O que foi bem", "O que pode melhorar", "Ações");
+
+    }
+
+    @Test
+    void criarRetrospectivaComModeloStartStopContinueCriaTresColunas() throws Exception {
+        String json = """
+                                        {"titulo": "Sprint01","modelo": "START_STOP_CONTINUE"}
+                """;
+        MvcResult resultado = mockMvc.perform(post("/retrospectivas")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        Integer id = JsonPath.read(resultado.getResponse().getContentAsString(), "$.id");
+        List<Coluna> colunas = colunaRepository.findByRetrospectivaIdOrderByOrdem(id);
+
+        assertThat(colunas).extracting(Coluna::getTitulo)
+                .containsExactly("Start", "Stop", "Continue");
+
+    }
+
+    @Test
+    void criarRetrospectivaComModeloQuatroLsCriaQuatroColunas() throws Exception {
+        String json = """
+                                        {"titulo": "Sprint01","modelo":"QUATRO_LS"}
+                """;
+        MvcResult resultado = mockMvc.perform(post("/retrospectivas")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        Integer id = JsonPath.read(resultado.getResponse().getContentAsString(), "$.id");
+        List<Coluna> colunas = colunaRepository.findByRetrospectivaIdOrderByOrdem(id);
+
+        assertThat(colunas).extracting(Coluna::getTitulo)
+                .containsExactly("Liked", "Learned", "Lacked", "Longed for");
+
+    }
+
+    // ---------- POST /retrospectivas: corpo inválido (400) ----------
+
+    @Test
+    void retornar400QuandoModeloInexistente() throws Exception {
+        // O Jackson não consegue converter "INEXISTENTE" no enum ModeloColunas:
+        // HttpMessageNotReadableException, tratada pelo GlobalExceptionHandler.
+        String json = """
+                                            {"titulo": "Sprint01","modelo":"INEXISTENTE"}
+                """;
+        mockMvc.perform(post("/retrospectivas")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Requisição inválida"));
+
+    }
+
     @Test
     void retornar400QuandoMaxVotosMenorQueUm() throws Exception {
+        // Aqui o JSON é válido, mas viola o @Min(1): erro de validação, com detalhe por campo em "erros".
         String json = """
                   {"titulo": "Sprint01",
                    "maxVotosPorParticipante":0}                                      
@@ -145,6 +239,19 @@ class RetrospectivaControllerTests {
                         .content(json))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.erros.maxVotosPorParticipante").value("O máximo de votos por participante deve ser no mínimo 1"));
+    }
+
+    @Test
+    void retornar400QuandoJsonMalformado() throws Exception {
+        // Falta fechar a chave do objeto: o JSON nem chega a ser convertido no record.
+        String json = """
+        {"titulo": "Sprint01"
+        """;
+        mockMvc.perform(post("/retrospectivas")
+        .contentType(MediaType.APPLICATION_JSON)
+                .content(json))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Requisição inválida"));
     }
 
     // ---------- GET /retrospectivas/{id}: busca por id ----------
@@ -385,6 +492,8 @@ class RetrospectivaControllerTests {
                 .andExpect(jsonPath("$.detail").value("Retrospectiva não encontrada com o código " + codigoInexistente));
     }
 
+    // Monta uma retrospectiva com as configurações padrão (3 votos, cartões ocultos, sem votação).
+    // Salvar direto pelo repositório não cria colunas; só o POST /retrospectivas faz isso.
     private Retrospectiva novaRetrospectiva(String titulo, String descricao) {
         return new Retrospectiva(titulo, descricao, 3, true, false, false);
     }

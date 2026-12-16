@@ -9,7 +9,7 @@ import org.springframework.boot.test.context.SpringBootTest;
  * <p>Para que serve: verifica que o contexto do Spring sobe sem erros. Parece vazio, mas
  * {@link SpringBootTest} inicia a aplicação inteira antes do teste. Se qualquer coisa falhar na
  * inicialização, o teste quebra. Exemplos: um bean que não pode ser injetado, uma migration do Flyway
- * com erro, ou a entidade {@code Retrospectiva} divergindo da tabela (por causa do
+ * com erro, ou uma entidade ({@code Retrospectiva}, {@code Coluna}) divergindo da sua tabela (por causa do
  * {@code ddl-auto=validate}).</p>
  */
 @SpringBootTest

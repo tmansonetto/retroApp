@@ -46,9 +46,12 @@ public class RetrospectivaController {
      *
      * <ul>
      *   <li>{@code @RequestBody}: o Jackson converte o JSON do corpo em {@link CriarRetrospectivaRequest};</li>
-     *   <li>{@code @Valid}: dispara as validações do record ({@code @NotBlank}, {@code @Size}). Se falhar,
-     *       o método nem chega a executar e o {@code GlobalExceptionHandler} responde 400.</li>
+     *   <li>{@code @Valid}: dispara as validações do record ({@code @NotBlank}, {@code @Size}, {@code @Min}).
+     *       Se falhar, o método nem chega a executar e o {@code GlobalExceptionHandler} responde 400.</li>
      * </ul>
+     *
+     * <p>Além da retrospectiva, o service cria as colunas do modelo escolhido (ou do modelo padrão).
+     * As colunas ainda não fazem parte do JSON de resposta.</p>
      *
      * <p>Seguindo a convenção REST, a resposta é 201 Created com o cabeçalho {@code Location}
      * apontando para o novo recurso (ex.: {@code http://localhost:8080/retrospectivas/7}).</p>

@@ -73,9 +73,13 @@ e revisa o que você entregar.
       cliente envie `cartoesOcultos = true`; máximo de votos menor que 1 retorna 400.
 
 ## Sprint 2 — Colunas e cartões
-- [ ] **US2.1** Como administrador, quero escolher, ao criar a retro, entre modelos prontos de colunas
+- [x] **US2.1** Como administrador, quero escolher, ao criar a retro, entre modelos prontos de colunas
       (ao menos 3, incluindo "O que foi bem / O que pode melhorar / Ações").
       *Aceite:* a retro nasce com as colunas do modelo escolhido, na ordem; sem escolha, usa um modelo padrão.
+      *Entregue:* tabela `coluna` (migration V4, com `ON DELETE CASCADE`, ordem única por retro e backfill das
+      retros existentes); enum `ModeloColunas` com `BOM_MELHORAR_ACOES` (padrão), `START_STOP_CONTINUE` e
+      `QUATRO_LS`; campo opcional `modelo` no `POST /retrospectivas`; modelo inexistente ou JSON malformado
+      retorna 400 (`Requisição inválida`). As colunas aparecem na resposta a partir da US2.3.
 - [ ] **US2.2** Como participante, quero adicionar um cartão (texto obrigatório, até 300 caracteres)
       numa coluna, apenas com o link, podendo informar um apelido opcional.
       *Aceite:* link inexistente retorna 404; não é possível em retro encerrada; o sistema reconhece

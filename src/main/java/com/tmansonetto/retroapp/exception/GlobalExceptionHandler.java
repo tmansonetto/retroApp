@@ -2,6 +2,7 @@ package com.tmansonetto.retroapp.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -22,7 +23,9 @@ import java.util.Map;
  *   <li>{@link RestControllerAdvice} faz o Spring "aplicar" esta classe a todos os controllers
  *       ({@code RetrospectivaController} e {@code AcessoController}). Quando um deles, ou algo que ele
  *       chama (como o {@code RetrospectivaService} ou a entidade {@code Retrospectiva}), lança uma exceção,
- *       o Spring procura aqui um método {@link ExceptionHandler} para aquele tipo de exceção.</li>
+ *       o Spring procura aqui um método {@link ExceptionHandler} para aquele tipo de exceção.
+ *       Isso vale tanto para as exceções de negócio da aplicação quanto para as do próprio Spring
+ *       (validação e leitura do JSON);</li>
  *   <li>Assim, o controller e o service não precisam saber nada de HTTP: só lançam a exceção de negócio,
  *       e quem decide o código de status é esta classe.</li>
  * </ul></p>
@@ -50,7 +53,7 @@ public class GlobalExceptionHandler {
                         .putIfAbsent(error.getField()
                                 , error.getDefaultMessage()));
 
-        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,"Um ou mais campos inválidos");
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Um ou mais campos inválidos");
         problema.setTitle("Dados inválidos");
         // setProperty adiciona um campo extra ("erros") ao JSON padrão do ProblemDetail.
         problema.setProperty("erros", errors);
@@ -83,4 +86,22 @@ public class GlobalExceptionHandler {
         problema.setTitle("Retrospectiva já encerrada");
         return problema;
     }
+
+    /**
+     * Corpo da requisição que não pôde ser lido (400 Bad Request).
+     *
+     * <p>Lançada pelo Spring/Jackson <b>antes</b> da validação, quando o JSON não pode ser convertido no
+     * objeto esperado: JSON malformado (ex.: falta fechar uma chave) ou um valor de tipo incompatível,
+     * como um {@code "modelo"} que não existe no enum {@code ModeloColunas}.</p>
+     *
+     * <p>A mensagem original da exceção não é repassada ao cliente porque expõe detalhes internos
+     * (nomes de classes, posição do erro no parser). Por isso o {@code detail} é um texto fixo.</p>
+     */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ProblemDetail tratarCorpoIlegivel(HttpMessageNotReadableException ex) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "O corpo da requisição é inválido ou contém um valor não aceito");
+        problema.setTitle("Requisição inválida");
+        return problema;
+    }
+
 }

@@ -26,7 +26,7 @@ O objetivo não é apenas "fazer funcionar", e sim construir um backend com prá
 Legenda: ✅ entregue · 🚧 em andamento · ⬜ planejado
 
 - 🚧 Criar, listar, editar e excluir retrospectivas (criar com configurações, listar, detalhar e encerrar entregues)
-- ⬜ Colunas configuráveis por retrospectiva
+- 🚧 Colunas configuráveis por retrospectiva (modelos prontos na criação entregues)
 - ⬜ Cartões por coluna, com participante anônimo por padrão e apelido opcional
 - ⬜ Votação nos cartões
 - ⬜ Itens de ação com responsável e status
@@ -178,7 +178,7 @@ GET http://localhost:8080/actuator/health
 
 | Método | Caminho | Descrição | Retorno |
 |---|---|---|---|
-| `POST` | `/retrospectivas` | Cria uma retrospectiva (`titulo` obrigatório até 120; `descricao` opcional até 500; configurações opcionais: `maxVotosPorParticipante` (padrão 3, mínimo 1), `cartoesOcultos` (padrão `true`), `votacaoHabilitada` (padrão `false`; se `true`, os cartões nascem visíveis) e `contagemVotosVisivel` (padrão `false`)). `GET /retrospectivas/{id}` devolve também essas configurações | `201` + `Location`; `400` com a lista de erros |
+| `POST` | `/retrospectivas` | Cria uma retrospectiva (`titulo` obrigatório até 120; `descricao` opcional até 500; configurações opcionais: `maxVotosPorParticipante` (padrão 3, mínimo 1), `cartoesOcultos` (padrão `true`), `votacaoHabilitada` (padrão `false`; se `true`, os cartões nascem visíveis) e `contagemVotosVisivel` (padrão `false`); `modelo` opcional de colunas: `BOM_MELHORAR_ACOES` (padrão), `START_STOP_CONTINUE` ou `QUATRO_LS`). `GET /retrospectivas/{id}` devolve também essas configurações | `201` + `Location`; `400` com a lista de erros |
 | `GET` | `/retrospectivas` | Lista as retrospectivas, da mais recente para a mais antiga | `200` (lista vazia: `[]`) |
 | `GET` | `/retrospectivas/{id}` | Detalha uma retrospectiva | `200`; `404` se o id não existir |
 | `GET` | `/acesso/{codigoAcesso}` | Acesso do participante pelo link exclusivo (sem `id` nem código na resposta) | `200`; `404` se o código não existir |
@@ -231,7 +231,7 @@ Sem o banco ou sem a variável, os testes falham ao carregar o contexto da aplic
 |---|---|---|
 | 0 | Fundação: projeto, GitHub, Docker Compose, versionamento do banco, health check | ✅ |
 | 1 | CRUD de retrospectivas, link exclusivo e configurações da retro | ✅ |
-| 2 | Colunas e cartões | ⬜ |
+| 2 | Colunas e cartões | 🚧 |
 | 3 | Votos, itens de ação e documentação da API | ⬜ |
 | 4 | Segurança: login do administrador e proteção das operações | ⬜ |
 | 5 | Tempo real | ⬜ |
