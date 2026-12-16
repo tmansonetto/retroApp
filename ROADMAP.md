@@ -82,12 +82,15 @@ e revisa o que você entregar.
       retorna 400 (`Requisição inválida`). As colunas aparecem na resposta a partir da US2.3.
 - [ ] **US2.2** Como participante, quero adicionar um cartão (texto obrigatório, até 300 caracteres)
       numa coluna, apenas com o link, podendo informar um apelido opcional.
-      *Aceite:* link inexistente retorna 404; não é possível em retro encerrada; o sistema reconhece
-      o mesmo participante nas ações seguintes, sem login e sem expor essa identificação a outras pessoas.
+      *Aceite:* link inexistente retorna 404; coluna que não pertence à retro do link retorna 404; retro
+      encerrada retorna 409; o sistema reconhece o mesmo participante nas ações seguintes, sem login e sem
+      expor essa identificação a outras pessoas (token devolvido na primeira ação e enviado em cabeçalho);
+      o apelido é opcional e fica no participante (um novo apelido informado substitui o anterior).
 - [ ] **US2.3** Como participante, quero ver o quadro completo pelo link: colunas com seus cartões,
       em poucas consultas ao banco.
       *Aceite:* com cartões ocultos, a API não devolve o texto dos cartões de outras pessoas; cada
-      cartão indica se é do próprio participante; o autor dos cartões não é exibido a outros participantes.
+      cartão indica se é do próprio participante; o participante é anônimo por padrão: o quadro só mostra o
+      apelido do autor quando ele o informou, e o identificador secreto nunca é exibido a ninguém.
 - [ ] **US2.4** Como participante, quero editar e apagar somente os meus cartões.
       *Aceite:* tentar alterar o cartão de outra pessoa é recusado; não é possível em retro encerrada.
 - [ ] **US2.5** Como administrador, quero editar e apagar qualquer cartão.
