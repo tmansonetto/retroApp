@@ -21,8 +21,9 @@ import java.util.Map;
  * <p>Como interage com as outras classes:
  * <ul>
  *   <li>{@link RestControllerAdvice} faz o Spring "aplicar" esta classe a todos os controllers
- *       ({@code RetrospectivaController} e {@code AcessoController}). Quando um deles, ou algo que ele
- *       chama (como o {@code RetrospectivaService} ou a entidade {@code Retrospectiva}), lança uma exceção,
+ *       ({@code RetrospectivaController}, {@code AcessoController} e {@code CartaoController}). Quando um
+ *       deles, ou algo que ele chama (como o {@code RetrospectivaService}, o {@code CartaoService} ou a
+ *       entidade {@code Retrospectiva}), lança uma exceção,
  *       o Spring procura aqui um método {@link ExceptionHandler} para aquele tipo de exceção.
  *       Isso vale tanto para as exceções de negócio da aplicação quanto para as do próprio Spring
  *       (validação e leitura do JSON);</li>
@@ -75,9 +76,10 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Tentativa de encerrar uma retrospectiva que já está encerrada (409 Conflict).
+     * Operação em uma retrospectiva que já está encerrada (409 Conflict).
      *
-     * <p>Lançada pela própria entidade, no método {@code Retrospectiva.encerrar()}. O 409 indica que a
+     * <p>Lançada pela própria entidade, no método {@code Retrospectiva.encerrar()}, ao encerrar duas vezes,
+     * e pelo {@code CartaoService}, ao tentar criar um cartão depois do encerramento. O 409 indica que a
      * requisição é válida, mas conflita com o estado atual do recurso.</p>
      */
     @ExceptionHandler(RetrospectivaEncerradaException.class)
@@ -104,6 +106,12 @@ public class GlobalExceptionHandler {
         return problema;
     }
 
+    /**
+     * Coluna inexistente ou de outra retrospectiva (404 Not Found).
+     *
+     * <p>Lançada pelo {@code CartaoService} quando o {@code colunaId} do cartão não aponta para uma
+     * coluna da retrospectiva do link de acesso.</p>
+     */
     @ExceptionHandler(ColunaNaoEncontradaException.class)
     public ProblemDetail tratarColunaNaoEncontrada(ColunaNaoEncontradaException ex) {
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND,ex.getMessage());
@@ -111,6 +119,12 @@ public class GlobalExceptionHandler {
         return problemDetail;
     }
 
+    /**
+     * Token de participante inválido para a retrospectiva (404 Not Found).
+     *
+     * <p>Lançada pelo {@code CartaoService} quando o cabeçalho {@code X-Participante-Token} não corresponde
+     * a nenhum participante da retrospectiva do link de acesso.</p>
+     */
     @ExceptionHandler(ParticipanteNaoEncontradoException.class)
     public ProblemDetail tratarParticipanteNaoEncontrado(ParticipanteNaoEncontradoException ex) {
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
