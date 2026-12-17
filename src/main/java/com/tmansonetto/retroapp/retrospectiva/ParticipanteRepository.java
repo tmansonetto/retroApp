@@ -8,4 +8,5 @@ import java.util.UUID;
 public interface ParticipanteRepository extends JpaRepository<Participante, Integer> {
 
     Optional<Participante> findByRetrospectivaIdAndIdentificadorSecreto(Integer retrospectivaId, UUID identificadorSecreto);
+    long countByRetrospectivaId(Integer retrospectivaId);
 }

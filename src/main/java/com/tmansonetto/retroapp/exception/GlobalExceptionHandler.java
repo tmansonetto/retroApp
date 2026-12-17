@@ -104,4 +104,19 @@ public class GlobalExceptionHandler {
         return problema;
     }
 
+    @ExceptionHandler(ColunaNaoEncontradaException.class)
+    public ProblemDetail tratarColunaNaoEncontrada(ColunaNaoEncontradaException ex) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND,ex.getMessage());
+        problemDetail.setTitle("Coluna não encontrada");
+        return problemDetail;
+    }
+
+    @ExceptionHandler(ParticipanteNaoEncontradoException.class)
+    public ProblemDetail tratarParticipanteNaoEncontrado(ParticipanteNaoEncontradoException ex) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+        problemDetail.setTitle("Participante não encontrado");
+        return problemDetail;
+    }
+
+
 }

@@ -25,4 +25,10 @@ public class RetrospectivaEncerradaException extends RuntimeException {
         // A mensagem passada ao super() é a que o GlobalExceptionHandler usa como "detail".
         super("Retrospectiva já encerrada com o id " + id);
     }
+
+    public RetrospectivaEncerradaException() {
+        super ("A retrospectiva está encerrada e não aceita alterações");
+    }
+
+
 }
