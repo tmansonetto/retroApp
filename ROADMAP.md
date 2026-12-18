@@ -80,12 +80,17 @@ e revisa o que você entregar.
       retros existentes); enum `ModeloColunas` com `BOM_MELHORAR_ACOES` (padrão), `START_STOP_CONTINUE` e
       `QUATRO_LS`; campo opcional `modelo` no `POST /retrospectivas`; modelo inexistente ou JSON malformado
       retorna 400 (`Requisição inválida`). As colunas aparecem na resposta a partir da US2.3.
-- [ ] **US2.2** Como participante, quero adicionar um cartão (texto obrigatório, até 300 caracteres)
+- [x] **US2.2** Como participante, quero adicionar um cartão (texto obrigatório, até 300 caracteres)
       numa coluna, apenas com o link, podendo informar um apelido opcional.
       *Aceite:* link inexistente retorna 404; coluna que não pertence à retro do link retorna 404; retro
       encerrada retorna 409; o sistema reconhece o mesmo participante nas ações seguintes, sem login e sem
       expor essa identificação a outras pessoas (token devolvido na primeira ação e enviado em cabeçalho);
       o apelido é opcional e fica no participante (um novo apelido informado substitui o anterior).
+      *Entregue:* tabelas `participante` e `cartao` (migration V5, com `ON DELETE CASCADE`);
+      `POST /acesso/{codigoAcesso}/cartoes` com o cabeçalho opcional `X-Participante-Token`; a resposta
+      sempre devolve `tokenParticipante`; token desconhecido ou de outra retro retorna 404; texto vazio ou
+      acima de 300 caracteres retorna 400 (`Dados inválidos`). Cobertos por testes de repositório e de
+      ponta a ponta (7 cenários).
 - [ ] **US2.3** Como participante, quero ver o quadro completo pelo link: colunas com seus cartões,
       em poucas consultas ao banco.
       *Aceite:* com cartões ocultos, a API não devolve o texto dos cartões de outras pessoas; cada

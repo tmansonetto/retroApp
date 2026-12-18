@@ -157,6 +157,27 @@ public class CartaoControllerTests {
     }
 
     @Test
+    void criarCartaoComTokenInexistenteRetornar404() throws Exception {
+        Retrospectiva retrospectiva = retrospectivaRepository.save(novaRetrospectiva("Sprint01", "Descrição Teste 01"));
+        Coluna coluna = colunaRepository.save(new Coluna(retrospectiva, "Ações", 3));
+
+
+        String json = """
+                {"colunaId": %d, "texto": "Cartão qualquer"}
+                """.formatted(coluna.getId());
+
+        mockMvc.perform(post("/acesso/{codigoAcesso}/cartoes", retrospectiva.getCodigoAcesso())
+                        .header("X-Participante-Token", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.title").value("Participante não encontrado"));
+
+        // A requisição recusada não pode ter deixado um participante criado no banco.
+        assertThat(participanteRepository.countByRetrospectivaId(retrospectiva.getId())).isZero();
+    }
+
+    @Test
     void criarCartaoEmRetrospectivaEncerradaRetornar409() throws Exception {
         Retrospectiva retrospectiva = retrospectivaRepository.save(novaRetrospectiva("Sprint01", "Descrição Teste 01"));
         Coluna coluna = colunaRepository.save(new Coluna(retrospectiva, "Ações", 3));
@@ -173,6 +194,22 @@ public class CartaoControllerTests {
                         .content(json))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.title").value("Retrospectiva já encerrada"));
+    }
+
+    @Test
+    void retornar400QuandoTextoDoCartaoEmBranco() throws Exception {
+
+        String json = """
+                {"colunaId": 3, "texto": ""}
+                """;
+
+        mockMvc.perform(post("/acesso/{codigoAcesso}/cartoes", UUID.randomUUID())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Dados inválidos"))
+                .andExpect(jsonPath("$.erros.texto").value("O texto do cartão é obrigatório"));
+
     }
 
     // Monta uma retrospectiva com as configurações padrão (3 votos, cartões ocultos, sem votação).

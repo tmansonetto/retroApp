@@ -27,7 +27,7 @@ Legenda: ✅ entregue · 🚧 em andamento · ⬜ planejado
 
 - 🚧 Criar, listar, editar e excluir retrospectivas (criar com configurações, listar, detalhar e encerrar entregues)
 - 🚧 Colunas configuráveis por retrospectiva (modelos prontos na criação entregues)
-- ⬜ Cartões por coluna, com participante anônimo por padrão e apelido opcional
+- 🚧 Cartões por coluna, com participante anônimo por padrão e apelido opcional (criação de cartão entregue)
 - ⬜ Votação nos cartões
 - ⬜ Itens de ação com responsável e status
 - 🚧 Login do administrador e acesso dos participantes por link exclusivo (link exclusivo entregue)
@@ -182,6 +182,7 @@ GET http://localhost:8080/actuator/health
 | `GET` | `/retrospectivas` | Lista as retrospectivas, da mais recente para a mais antiga | `200` (lista vazia: `[]`) |
 | `GET` | `/retrospectivas/{id}` | Detalha uma retrospectiva | `200`; `404` se o id não existir |
 | `GET` | `/acesso/{codigoAcesso}` | Acesso do participante pelo link exclusivo (sem `id` nem código na resposta) | `200`; `404` se o código não existir |
+| `POST` | `/acesso/{codigoAcesso}/cartoes` | Participante adiciona um cartão pelo link (`colunaId` e `texto` obrigatórios, texto até 300; `apelido` opcional até 30). Cabeçalho opcional `X-Participante-Token`: sem ele, cria um participante anônimo; com ele, reconhece o mesmo. A resposta traz `tokenParticipante`, que deve ser guardado e reenviado | `201`; `400` com a lista de erros; `404` (link, coluna da retro ou token inexistente); `409` se a retro estiver encerrada |
 | `PATCH` | `/retrospectivas/{id}/encerrar` | Encerra a retrospectiva e registra a data de encerramento | `200` com a retro atualizada; `404` se o id não existir; `409` se já estiver encerrada |
 
 ### Rodando os testes
